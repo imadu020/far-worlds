@@ -1,0 +1,113 @@
+// FarWorlds verification — run AFTER `python3 tools/build_data.py` + `python3 build.py`:
+//   node tests/explorer.test.mjs
+import { readFileSync, readdirSync } from "node:fs";
+import vm from "node:vm";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { similarity, filterPlanets, planetOfDay, toggleSaved, loadSaved } = require("../assets/js/explorer.js");
+
+let pass = 0, fail = 0;
+function check(name, cond) {
+  if (cond) { pass++; console.log("  PASS", name); }
+  else { fail++; console.log("  FAIL", name); }
+}
+const read = (rel) => readFileSync(new URL("../" + rel, import.meta.url), "utf8");
+const planets = JSON.parse(read("assets/data/planets.json"));
+const meta = JSON.parse(read("assets/data/meta.json"));
+
+/* ---------- dataset integrity ---------- */
+check("baked JSON row count equals fetched CSV row count (meta)", planets.length === meta.rows_csv);
+check("meta rows_baked matches baked JSON", meta.rows_baked === planets.length);
+check("dataset is the full archive (over 6,000 planets)", planets.length > 6000);
+check("no missing/NaN/undefined pl_name or hostname in any row",
+  planets.every((p) => typeof p.n === "string" && p.n.length > 0 && typeof p.h === "string" && p.h.length > 0));
+check("slugs are unique", new Set(planets.map((p) => p.slug)).size === planets.length);
+check("every numeric field is null or a finite number",
+  planets.every((p) => ["snum", "pnum", "y", "per", "r", "mass", "eqt", "dist"].every(
+    (k) => p[k] === null || (typeof p[k] === "number" && Number.isFinite(p[k])))));
+check("no 'NaN' or 'undefined' strings anywhere in the baked JSON",
+  !read("assets/data/planets.json").includes("NaN") && !read("assets/data/planets.json").includes("undefined"));
+
+/* ---------- filter logic on a fixture subset ---------- */
+const fixture = [
+  { n: "A b", slug: "a-b", h: "A", m: "Transit", y: 2020, r: 1.1, mass: 1, dist: 10, eqt: 270, per: 5, sp: "G", snum: 1, pnum: 1, fac: "X" },
+  { n: "B b", slug: "b-b", h: "B", m: "Radial Velocity", y: 2010, r: 5, mass: 50, dist: 100, eqt: 900, per: 300, sp: "K", snum: 1, pnum: 1, fac: "Y" },
+  { n: "C b", slug: "c-b", h: "C", m: "Transit", y: 2005, r: null, mass: null, dist: 40, eqt: null, per: 9, sp: "M", snum: 1, pnum: 1, fac: "Z" },
+];
+const onlyTransit = filterPlanets(fixture, { method: "Transit" });
+check("method filter returns only that method",
+  onlyTransit.length === 2 && onlyTransit.every((p) => p.m === "Transit"));
+check("measured filter requires radius AND mass",
+  filterPlanets(fixture, { measured: true }).map((p) => p.n).join() === "A b,B b");
+check("distance filter excludes farther and unmeasured-distance rows",
+  filterPlanets(fixture, { distMax: 50 }).map((p) => p.n).join() === "A b,C b");
+check("year range filter works", filterPlanets(fixture, { yearMin: 2015 }).map((p) => p.n).join() === "A b");
+check("search matches planet and host names",
+  filterPlanets(fixture, { q: "c" }).map((p) => p.n).join() === "C b");
+
+/* ---------- similarity index ---------- */
+check("similarity is 0–1 bounded for every planet in the dataset",
+  planets.every((p) => { const s = similarity(p); return s === null || (s >= 0 && s <= 1); }));
+check("similarity is null when radius or temperature is not measured",
+  similarity(fixture[2]) === null);
+check("an exact Earth twin (1 R⊕, 270 K) scores 1",
+  similarity({ r: 1, eqt: 270 }) === 1);
+const prox = planets.find((p) => p.n === "Proxima Cen b");
+const trapE = planets.find((p) => p.n === "TRAPPIST-1 e");
+if (prox) check("Proxima Cen b present and scores sensibly (>= 0.75)", similarity(prox) >= 0.75);
+if (trapE) check("TRAPPIST-1 e present and scores sensibly (>= 0.75)", similarity(trapE) >= 0.75);
+if (prox && trapE) check("TRAPPIST-1 e (in the temperature band) ranks at least Proxima Cen b",
+  similarity(trapE) >= similarity(prox));
+
+/* ---------- planet of the day ---------- */
+check("planet of the day is deterministic for a fixed date",
+  planetOfDay(planets, "2026-12-07").slug === planetOfDay(planets, "2026-12-07").slug);
+check("planet of the day comes from the dataset",
+  planets.includes(planetOfDay(planets, "2026-12-07")));
+
+/* ---------- saved collection ---------- */
+const mem = { _v: null, getItem() { return this._v; }, setItem(k, v) { this._v = v; } };
+toggleSaved("a-b", mem);
+check("saved collection round-trips through storage", loadSaved(mem).join() === "a-b");
+toggleSaved("a-b", mem);
+check("toggling again removes the planet", loadSaved(mem).length === 0);
+
+/* ---------- detail-page count matches the stated cap rule ---------- */
+const eligible = planets.filter((p) => p.r !== null && p.dist !== null).length;
+const expected = Math.min(1500, eligible);
+const built = readdirSync(new URL("../planet/", import.meta.url)).length;
+check(`detail pages (${built}) match cap rule: min(1500, eligible ${eligible})`, built === expected);
+
+/* ---------- ads: placeholder-only config + inert hook + slots in built pages ---------- */
+const adsSrc = read("assets/js/ads.js");
+function memStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+}
+const opened = [];
+const sandbox = {
+  console, setTimeout, sessionStorage: memStorage(),
+  document: { readyState: "complete", addEventListener: () => {}, querySelectorAll: () => [],
+    createElement: () => ({ appendChild: () => {}, classList: { add: () => {} } }) },
+  open: (url, target) => { opened.push({ url, target }); return null; },
+};
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(adsSrc, sandbox);
+check("ADS_CONFIG.slots is empty (no invented keys)", Object.keys(sandbox.ADS_CONFIG.slots).length === 0);
+check("ADS_CONFIG.smartlink is empty (inert)", sandbox.ADS_CONFIG.smartlink === "");
+check("no real invoke URL in ads.js source", !/https:\/\/[a-z0-9.-]+\/\d+\/[0-9a-f]{16,}\/invoke\.js/.test(adsSrc));
+check("noteGenuineDownload inert with empty smartlink",
+  sandbox.noteGenuineDownload() === false && opened.length === 0);
+const count = (html, slot) => html.split(`data-slot="${slot}"`).length - 1;
+for (const rel of ["index.html", "compare/index.html", "planet/proxima-cen-b/index.html"]) {
+  const html = read(rel);
+  check(`${rel}: page-top and page-bottom slots present`,
+    count(html, "page-top") === 1 && count(html, "page-bottom") === 1);
+}
+check("homepage has the in-content slot", count(read("index.html"), "in-content") === 1);
+check("sitemap URL count matches built pages (minus 404)",
+  (read("sitemap.xml").match(/<loc>/g) || []).length === 1516);
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

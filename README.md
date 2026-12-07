@@ -1,0 +1,66 @@
+# FarWorlds
+
+Free exoplanet explorer over the **complete NASA Exoplanet Archive**: search
+and filter every confirmed exoplanet, open planet detail pages, use curated
+lists computed from the data itself, compare up to 3 planets side by side,
+keep a saved collection, and get a deterministic planet of the day.
+
+- Colour: **#00E5FF** (hard cyan) on pure white — FarWorlds' own fleet colour.
+- **This is an astronomy site** (real planets, real measurements) — not astrology.
+
+## Data — the moat, with its record
+
+- Source: **NASA Exoplanet Archive** (operated by Caltech-IPAC), table
+  **Planetary Systems Composite Data** (`pscomppars`).
+- Fetched: **7 December 2026** via the archive TAP service:
+  `https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+*+from+pscomppars&format=csv`
+- **Rows fetched: 6,476** — all 6,476 rows were baked into the site dataset
+  (`assets/data/planets.json`, ~1.3 MB; counts also recorded in
+  `assets/data/meta.json` and on the site's Data Sources page). The 80 MB raw
+  CSV (`tools/pscomppars.csv`) is kept out of git; re-fetch and re-run
+  `python3 tools/build_data.py` to refresh.
+- Fields used: `pl_name`, `hostname`, `sy_snum`, `sy_pnum`, `disc_year`,
+  `discoverymethod`, `disc_facility`, `pl_orbper`, `pl_rade`,
+  `pl_bmasse` (falling back to `pl_masse`), `pl_eqt`, `sy_dist`, `st_spectype`.
+- Missing archive values are shown as **"not measured"** — never estimated or
+  filled in. The single exception is the Earth-similarity estimate (radius +
+  equilibrium temperature only), labelled everywhere as *a rough
+  size-and-temperature similarity estimate, not a habitability verdict*.
+
+## Pages & the detail-page cap rule
+
+- Build: `python3 build.py` → **1,517 pages** (incl. 404) + sitemap.xml + robots.txt.
+- **Detail-page cap rule:** pages are generated for the **1,500 most complete**
+  records among planets with **both radius and distance measured** (6,399
+  eligible of 6,476). Completeness = number of used fields present; ties are
+  broken by nearest first. All 6,476 planets remain fully searchable in the
+  explorer regardless of the cap.
+- Curated lists (nearest, largest, smallest, hottest, most recent, most
+  Earth-like by the labelled estimate, multi-planet systems) are computed by
+  the build from the data — never hand-picked.
+
+## Engine & tests
+
+- `assets/js/explorer.js` — filter/sort/similarity/planet-of-the-day/saved
+  logic (pure core exported for Node) + browser UI. All searching, comparing
+  and saving runs in the visitor's browser.
+- Verify: `node tests/explorer.test.mjs` — **32/32 checks pass** (dataset
+  integrity: baked count = fetched CSV count, no NaN/undefined names; filter
+  logic on a fixture; similarity 0–1 bounded, Proxima Cen b = 0.86 and
+  TRAPPIST-1 e = 0.94 rank sensibly; planet-of-the-day deterministic;
+  detail-page count matches the cap rule; ads config placeholder-only and
+  the genuine-download hook inert).
+
+## Ads
+
+Fleet Adsterra slot pattern (page-top 728×90, in-content 300×250, page-bottom
+300×250 + Native, labelled footer Smartlink). Slots are empty placeholders
+until this site's own invoke keys are pasted into `assets/js/ads.js` during
+the launch chain (CHAIN_OWED step 7). `noteGenuineDownload()` is inert while
+`ADS_CONFIG.smartlink` is empty. **No popunder, no social bar — ever.**
+
+- Assumed production URL: https://far-worlds.pages.dev (confirm at Pages
+  creation; if the project name differs, update `BASE` in build.py and rebuild).
+- IndexNow key: `0e161d367e5cb0478f8d455e7de99ad5` (key file at repo root).
+
+Launch-chain steps still owed: see `CHAIN_OWED.md`.

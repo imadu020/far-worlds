@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarWorlds — Explore Every Confirmed Exoplanet | NASA Archive Explorer</title>
+<meta name="description" content="Search and filter all 6,476 confirmed exoplanets from the NASA Exoplanet Archive: by discovery method, year, distance and size. Compare planets, save favourites, no sign-up.">
+<link rel="canonical" href="https://far-worlds.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FarWorlds">
+<meta property="og:title" content="FarWorlds — Explore Every Confirmed Exoplanet | NASA Archive Explorer">
+<meta property="og:description" content="Search and filter all 6,476 confirmed exoplanets from the NASA Exoplanet Archive: by discovery method, year, distance and size. Compare planets, save favourites, no sign-up.">
+<meta property="og:url" content="https://far-worlds.pages.dev/">
+<meta property="og:image" content="https://far-worlds.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FarWorlds — Explore Every Confirmed Exoplanet | NASA Archive Explorer">
+<meta name="twitter:description" content="Search and filter all 6,476 confirmed exoplanets from the NASA Exoplanet Archive: by discovery method, year, distance and size. Compare planets, save favourites, no sign-up.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FarWorlds","url":"https://far-worlds.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does FarWorlds get its data?", "acceptedAnswer": {"@type": "Answer", "text": "Every planet here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched on 7 December 2026: 6,476 confirmed planets in 4,868 star systems. The full credit and the exact source are on the Data Sources page."}}, {"@type": "Question", "name": "What does \u201cnot measured\u201d mean?", "acceptedAnswer": {"@type": "Answer", "text": "The archive has no measured value for that field for that planet. We show \u201cnot measured\u201d rather than guessing \u2014 many planets, for example, have a known size but no measured mass."}}, {"@type": "Question", "name": "What is the Earth-similarity estimate?", "acceptedAnswer": {"@type": "Answer", "text": "A simple score from 0 to 1 computed only from a planet's radius and equilibrium temperature: how close its size is to Earth's, and how close its temperature is to the 255\u2013290 K band. It is a rough size-and-temperature similarity estimate, not a habitability verdict \u2014 it says nothing about atmosphere, water, or whether anything could live there."}}, {"@type": "Question", "name": "Is FarWorlds about astrology?", "acceptedAnswer": {"@type": "Answer", "text": "No. FarWorlds is an astronomy site: real planets, real measurements, published by NASA's Exoplanet Archive. Astrology is not part of this site in any way."}}, {"@type": "Question", "name": "Why does a planet have no page of its own?", "acceptedAnswer": {"@type": "Answer", "text": "Detail pages are generated for the 1,500 most complete records \u2014 planets with both a measured radius and a measured distance, ranked by how many archive fields are filled in, ties broken by nearest first. Every planet, with or without a detail page, is searchable in the explorer with all of its archive data."}}, {"@type": "Question", "name": "Is it free? Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "Completely free, no account, no sign-up. Searching, comparing and saving all happen in your browser."}}]}</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark">F</span>Far<span>Worlds</span></a>
+    <nav><a href="/">Explorer</a><a href="/lists/">Lists</a><a href="/compare/">Compare</a><a href="/saved/">Saved</a><a href="/how-exoplanets-are-found/">How Planets Are Found</a><a href="/data-sources/">Data Sources</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero">
+  <p class="kicker">Free · No sign-up · Real NASA data</p>
+  <h1>Every confirmed exoplanet — <span>6,476 worlds, one explorer</span></h1>
+  <p class="lede">The complete NASA Exoplanet Archive (6,476 planets in 4,868 systems,
+  fetched 7 December 2026) with the scientist-grade interface stripped away. Filter by how a planet was
+  found, when, how far away it is and how big it is — results update as you type.</p>
+</section>
+<div data-potd></div>
+<div class="tool" data-explorer>
+  <form class="tool-form" autocomplete="off" onsubmit="return false">
+    <label class="fld fld-big">Search planets or host stars
+      <input type="text" data-f-q autocomplete="off" placeholder="e.g. TRAPPIST-1, Kepler, Proxima">
+    </label>
+    <div class="filters">
+      <label class="fld">Discovery method
+        <select data-f-method><option value="">All methods</option><option value="Transit">Transit (4,801)</option><option value="Radial Velocity">Radial Velocity (1,206)</option><option value="Microlensing">Microlensing (296)</option><option value="Imaging">Imaging (99)</option><option value="Transit Timing Variations">Transit Timing Variations (29)</option><option value="Eclipse Timing Variations">Eclipse Timing Variations (17)</option><option value="Orbital Brightness Modulation">Orbital Brightness Modulation (9)</option><option value="Astrometry">Astrometry (8)</option><option value="Pulsar Timing">Pulsar Timing (8)</option><option value="Pulsation Timing Variations">Pulsation Timing Variations (2)</option><option value="Disk Kinematics">Disk Kinematics (1)</option></select></label>
+      <label class="fld">Discovered from <input type="number" data-f-yearMin min="1992" max="2026" placeholder="1992"></label>
+      <label class="fld">Discovered to <input type="number" data-f-yearMax min="1992" max="2026" placeholder="2026"></label>
+      <label class="fld">Max distance (pc) <input type="number" data-f-distMax min="0" step="any" placeholder="any"></label>
+      <label class="fld">Min radius (R⊕) <input type="number" data-f-rMin min="0" step="any" placeholder="any"></label>
+      <label class="fld">Max radius (R⊕) <input type="number" data-f-rMax min="0" step="any" placeholder="any"></label>
+      <label class="fld">Sort by
+        <select data-f-sort>
+          <option value="n:asc">Name A–Z</option><option value="dist:asc">Nearest first</option>
+          <option value="dist:desc">Farthest first</option><option value="r:desc">Largest first</option>
+          <option value="r:asc">Smallest first</option><option value="y:desc">Newest first</option>
+          <option value="sim:desc">Most Earth-like (estimate)</option>
+        </select></label>
+      <label class="fld fld-inline"><input type="checkbox" data-f-measured> Has measured radius &amp; mass</label>
+    </div>
+    <p class="result-count" data-f-count role="status"></p>
+    <div class="cards" data-f-results></div>
+  </form>
+</div>
+<div class="ad-slot" data-slot="in-content"></div>
+<section>
+  <h2>Start with a list — every one computed from the data</h2>
+  <div class="cards">
+    <a class="card" href="/lists/nearest/"><span class="card-title">Nearest Exoplanets</span><span class="card-ex">The closest confirmed exoplanets to Earth, by the archive's distance to their star system.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/largest/"><span class="card-title">Largest Exoplanets</span><span class="card-ex">The biggest confirmed exoplanets by measured radius, in Earth radii.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/smallest/"><span class="card-title">Smallest Exoplanets</span><span class="card-ex">The smallest confirmed exoplanets by measured radius, in Earth radii.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/hottest/"><span class="card-title">Hottest Exoplanets</span><span class="card-ex">The hottest confirmed exoplanets by equilibrium temperature, in kelvin.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/most-recent/"><span class="card-title">Most Recent Discoveries</span><span class="card-ex">The most recently discovered confirmed exoplanets in the archive.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/most-earth-like/"><span class="card-title">Most Earth-Like (Estimate)</span><span class="card-ex">Ranked by our Earth-similarity estimate — a rough size-and-temperature similarity estimate, not a habitability verdict.</span><span class="card-go">Open the list →</span></a>
+    <a class="card" href="/lists/multi-planet-systems/"><span class="card-title">Multi-Planet Systems</span><span class="card-ex">Star systems with the most confirmed planets — TRAPPIST-1 and its rivals, counted from the archive itself.</span><span class="card-go">Open the list →</span></a>
+  </div>
+</section>
+<section>
+  <h2>Honest about what the numbers mean</h2>
+  <div class="steps">
+    <div class="step"><strong>Nothing is filled in</strong>If the archive has not measured a planet's mass, this site says “not measured”. No invented figures, ever.</div>
+    <div class="step"><strong>The similarity score is labelled</strong>Our Earth-similarity figure uses only radius and equilibrium temperature. It is a rough size-and-temperature similarity estimate, not a habitability verdict.</div>
+    <div class="step"><strong>This is astronomy</strong>Real planets and real measurements from NASA's archive — not astrology.</div>
+    <div class="step"><strong>Private by design</strong>Search, compare and your saved collection all run in your browser. Saved planets live only in this browser's local storage.</div>
+  </div>
+</section>
+<section><h2>Questions, answered honestly</h2><h3>Where does FarWorlds get its data?</h3><p>Every planet here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched on 7 December 2026: 6,476 confirmed planets in 4,868 star systems. The full credit and the exact source are on the Data Sources page.</p><h3>What does “not measured” mean?</h3><p>The archive has no measured value for that field for that planet. We show “not measured” rather than guessing — many planets, for example, have a known size but no measured mass.</p><h3>What is the Earth-similarity estimate?</h3><p>A simple score from 0 to 1 computed only from a planet's radius and equilibrium temperature: how close its size is to Earth's, and how close its temperature is to the 255–290 K band. It is a rough size-and-temperature similarity estimate, not a habitability verdict — it says nothing about atmosphere, water, or whether anything could live there.</p><h3>Is FarWorlds about astrology?</h3><p>No. FarWorlds is an astronomy site: real planets, real measurements, published by NASA's Exoplanet Archive. Astrology is not part of this site in any way.</p><h3>Why does a planet have no page of its own?</h3><p>Detail pages are generated for the 1,500 most complete records — planets with both a measured radius and a measured distance, ranked by how many archive fields are filled in, ties broken by nearest first. Every planet, with or without a detail page, is searchable in the explorer with all of its archive data.</p><h3>Is it free? Do I need an account?</h3><p>Completely free, no account, no sign-up. Searching, comparing and saving all happen in your browser.</p></section><div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev"><span class="sister-mark">D</span><span class="sister-body"><strong>Dreamland</strong><span>Free legal movies & anime</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#7C4DFF" href="https://animint.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>AniMint</strong><span>Anime charts, seasons & manga</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#008080" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>ETA, ESTA & ETIAS checker</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched 7 December 2026.</p>
+  <p class="foot-note">FarWorlds is an astronomy site. Every planet figure here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched 7 December 2026; values the archive has not measured are shown as “not measured” and are never estimated or filled in. The Earth-similarity figure is a rough size-and-temperature similarity estimate, not a habitability verdict.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/explorer.js" defer></script>
+</body>
+</html>

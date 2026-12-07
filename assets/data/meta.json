@@ -1,0 +1,8 @@
+{
+ "rows_csv": 6476,
+ "rows_baked": 6476,
+ "fetch_date": "7 December 2026",
+ "source": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+*+from+pscomppars&format=csv",
+ "table": "pscomppars (Planetary Systems Composite Data)",
+ "provider": "NASA Exoplanet Archive / Caltech-IPAC"
+}

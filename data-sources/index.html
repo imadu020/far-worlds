@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Sources — NASA Exoplanet Archive | FarWorlds</title>
+<meta name="description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC), Planetary Systems Composite Data — what it is, when we fetched it, and what we do with missing values.">
+<link rel="canonical" href="https://far-worlds.pages.dev/data-sources/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FarWorlds">
+<meta property="og:title" content="Data Sources — NASA Exoplanet Archive | FarWorlds">
+<meta property="og:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC), Planetary Systems Composite Data — what it is, when we fetched it, and what we do with missing values.">
+<meta property="og:url" content="https://far-worlds.pages.dev/data-sources/">
+<meta property="og:image" content="https://far-worlds.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Data Sources — NASA Exoplanet Archive | FarWorlds">
+<meta name="twitter:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC), Planetary Systems Composite Data — what it is, when we fetched it, and what we do with missing values.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FarWorlds","url":"https://far-worlds.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FarWorlds", "item": "https://far-worlds.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Data Sources", "item": "https://far-worlds.pages.dev/data-sources/"}]}</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark">F</span>Far<span>Worlds</span></a>
+    <nav><a href="/">Explorer</a><a href="/lists/">Lists</a><a href="/compare/">Compare</a><a href="/saved/">Saved</a><a href="/how-exoplanets-are-found/">How Planets Are Found</a><a href="/data-sources/">Data Sources</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero"><h1>Data sources</h1></section>
+<section>
+<p>FarWorlds has exactly one data source: the <strong>NASA Exoplanet Archive</strong>, operated by
+Caltech-IPAC under contract with NASA. The table used is the <strong>Planetary Systems Composite
+Data</strong> (<code>pscomppars</code>), the archive's composite of the best available parameters
+for every confirmed exoplanet.</p>
+<ul class="notes">
+<li><strong>Fetched:</strong> 7 December 2026, via the archive's TAP service.</li>
+<li><strong>Rows fetched:</strong> 6,476 — every row was baked into this site's dataset; the explorer's counts come from that data.</li>
+<li><strong>Fields used:</strong> planet name, host star, number of stars in the system, discovery year, discovery method, discovery facility, orbital period, radius, mass, equilibrium temperature, distance, and the star's spectral type.</li>
+<li><strong>Missing values:</strong> shown as “not measured”. They are never estimated, interpolated or filled in — the one exception is the clearly labelled Earth-similarity estimate, computed only from radius and equilibrium temperature and described everywhere as a rough size-and-temperature similarity estimate, not a habitability verdict.</li>
+<li><strong>Detail-page cap:</strong> pages are generated for the 1,500 most complete records among planets with both radius and distance measured (completeness = number of the fields above that are present; ties are broken by nearest first). All 6,476 planets remain searchable in the explorer.</li>
+</ul>
+<p>The archive is a living dataset — new planets are confirmed and values are revised. This site is a
+snapshot dated 7 December 2026; the live archive at exoplanetarchive.ipac.caltech.edu is always the
+authoritative version.</p>
+</section><div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev"><span class="sister-mark">D</span><span class="sister-body"><strong>Dreamland</strong><span>Free legal movies & anime</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#7C4DFF" href="https://animint.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>AniMint</strong><span>Anime charts, seasons & manga</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#008080" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>ETA, ESTA & ETIAS checker</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched 7 December 2026.</p>
+  <p class="foot-note">FarWorlds is an astronomy site. Every planet figure here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched 7 December 2026; values the archive has not measured are shown as “not measured” and are never estimated or filled in. The Earth-similarity figure is a rough size-and-temperature similarity estimate, not a habitability verdict.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/explorer.js" defer></script>
+</body>
+</html>
