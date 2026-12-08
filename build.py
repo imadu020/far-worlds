@@ -10,8 +10,8 @@ from collections import Counter, defaultdict
 
 BASE = "https://far-worlds.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DETAIL_CAP = 1500
 SIM_LABEL = "a rough size-and-temperature similarity estimate, not a habitability verdict"
+LY_PER_PC = 3.26156  # exact conversion: 1 parsec = 3.26156 light-years
 
 with open(os.path.join(ROOT, "assets", "data", "planets.json"), encoding="utf-8") as _f:
     PLANETS = json.load(_f)
@@ -37,14 +37,20 @@ def similarity(p):
     return min(1.0, max(0.0, math.sqrt(r_comp * t_comp)))
 
 
-def completeness(p):
-    return sum(1 for k in ("per", "r", "mass", "eqt", "dist", "sp", "y", "m", "fac") if p.get(k) is not None)
-
-
-# Detail pages: planets with radius AND distance known, most complete first.
-ELIGIBLE = [p for p in PLANETS if p.get("r") is not None and p.get("dist") is not None]
-DETAIL = sorted(ELIGIBLE, key=lambda p: (-completeness(p), p["dist"], p["n"]))[:DETAIL_CAP]
+# Detail pages: EVERY planet in the dataset gets its own page (8 Dec 2026
+# deep review: explorer cards linked to /planet/<slug>/ for all 6,476 planets
+# while only 1,500 pages existed — the Largest top-5 and the planet of the
+# day 404'd. The cap was removed; a page with unmeasured fields simply shows
+# "not measured", like everywhere else on the site.)
+DETAIL = list(PLANETS)
 DETAIL_SLUGS = {p["slug"] for p in DETAIL}
+
+
+def ly(dist):
+    """Light-years for a parsec distance (unit conversion, not a measurement)."""
+    if dist is None:
+        return None
+    return round(dist * LY_PER_PC, 2)
 
 NAV = [("Explorer", "/"), ("Lists", "/lists/"), ("Compare", "/compare/"),
        ("Saved", "/saved/"), ("How Planets Are Found", "/how-exoplanets-are-found/"),
@@ -198,7 +204,7 @@ def planet_table(planets, cols):
             else:
                 cells += f"<td>{esc(fmt(p.get(key)))}</td>"
         rows += f"<tr>{cells}</tr>"
-    return f'<table class="data"><thead><tr>{heads}</tr></thead><tbody>{rows}</tbody></table>'
+    return f'<div class="tbl-wrap"><table class="data"><thead><tr>{heads}</tr></thead><tbody>{rows}</tbody></table></div>'
 
 # ------------------------------------------------------------ curated lists (computed from the data)
 def _by(key, reverse=False, need=None):
@@ -227,7 +233,7 @@ LISTS = [
     ("smallest", "Smallest Exoplanets", "The smallest confirmed exoplanets by measured radius, in Earth radii.", SMALLEST),
     ("hottest", "Hottest Exoplanets", "The hottest confirmed exoplanets by equilibrium temperature, in kelvin.", HOTTEST),
     ("most-recent", "Most Recent Discoveries", "The most recently discovered confirmed exoplanets in the archive.", RECENT),
-    ("most-earth-like", "Most Earth-Like (Estimate)", "Ranked by our Earth-similarity estimate — " + SIM_LABEL + ".", MOST_SIMILAR),
+    ("most-earth-like", "Most Earth-Like (Estimate)", "Ranked by our Earth-similarity estimate (radius + temperature only — not a habitability verdict).", MOST_SIMILAR),
 ]
 
 METHOD_COUNTS = Counter(p["m"] for p in PLANETS if p.get("m"))
@@ -250,10 +256,10 @@ FAQS = [
     ("Is FarWorlds about astrology?",
      "No. FarWorlds is an astronomy site: real planets, real measurements, published by NASA's "
      "Exoplanet Archive. Astrology is not part of this site in any way."),
-    ("Why does a planet have no page of its own?",
-     f"Detail pages are generated for the {DETAIL_CAP:,} most complete records — planets with both a "
-     "measured radius and a measured distance, ranked by how many archive fields are filled in, ties broken by nearest first. Every "
-     "planet, with or without a detail page, is searchable in the explorer with all of its archive data."),
+    ("Does every planet have its own page?",
+     f"Yes. Every one of the {COUNT_FMT} planets in the dataset has its own page with all of its "
+     "archive fields — the fields the archive has not measured for that planet are shown as "
+     "\u201cnot measured\u201d on its page, exactly as in the explorer."),
     ("Is it free? Do I need an account?",
      "Completely free, no account, no sign-up. Searching, comparing and saving all happen in your browser."),
 ]
@@ -263,8 +269,8 @@ PAGES = {}
 # ------------------------------------------------------------ homepage / explorer
 _method_opts = "".join(f'<option value="{esc(m)}">{esc(m)} ({c:,})</option>' for m, c in METHOD_COUNTS.most_common())
 PAGES["index.html"] = page(
-    "FarWorlds — Explore Every Confirmed Exoplanet | NASA Archive Explorer",
-    f"Search and filter all {COUNT_FMT} confirmed exoplanets from the NASA Exoplanet Archive: by discovery method, year, distance and size. Compare planets, save favourites, no sign-up.",
+    f"FarWorlds — Explore All {COUNT_FMT} Confirmed Exoplanets",
+    f"Search and filter all {COUNT_FMT} confirmed exoplanets from the NASA Exoplanet Archive — by method, year, distance and size. Compare and save, no sign-up.",
     "/", f"""
 <section class="hero">
   <p class="kicker">Free · No sign-up · Real NASA data</p>
@@ -323,7 +329,7 @@ PAGES["index.html"] = page(
 # ------------------------------------------------------------ list pages
 PAGES["lists/index.html"] = page(
     "Exoplanet Lists — Nearest, Largest, Hottest & More | FarWorlds",
-    "Curated exoplanet lists computed from the NASA Exoplanet Archive itself: nearest, largest, smallest, hottest, most recent, most Earth-like, and multi-planet systems.",
+    "Curated exoplanet lists computed from the NASA Exoplanet Archive: nearest, largest, smallest, hottest, most recent, most Earth-like, multi-planet systems.",
     "/lists/", f"""
 <section class="hero"><p class="kicker">Lists</p><h1>Exoplanet lists, <span>computed — not hand-picked</span></h1>
 <p class="lede">Every list below is generated by the build from the archive data itself. When the archive grows, the lists change.</p></section>
@@ -336,7 +342,7 @@ for _slug, _title, _desc, _items in LISTS:
     _cols = LIST_COLS + ([("Similarity estimate", "sim")] if _slug == "most-earth-like" else [])
     PAGES[f"lists/{_slug}/index.html"] = page(
         f"{_title} — Top {len(_items)} | FarWorlds",
-        _desc + f" Top {len(_items)}, computed from the NASA Exoplanet Archive data fetched {FETCH_DATE}.",
+        _desc + f" Top {len(_items)} from NASA Exoplanet Archive data.",
         f"/lists/{_slug}/", f"""
 <section class="hero"><p class="kicker">Lists</p><h1>{_title}</h1>
 <p class="lede">{_desc}</p>
@@ -354,8 +360,8 @@ PAGES["lists/multi-planet-systems/index.html"] = page(
 <section class="hero"><p class="kicker">Lists</p><h1>Multi-planet systems</h1>
 <p class="lede">Ranked by the number of confirmed planets per host star, counted directly from the
 archive data fetched {FETCH_DATE}. Single-planet systems are not listed.</p></section>
-<section><table class="data"><thead><tr><th>Host star</th><th>Planets</th><th>Planets in the system</th></tr></thead>
-<tbody>{_multi_rows}</tbody></table></section>""")
+<section><div class="tbl-wrap"><table class="data"><thead><tr><th>Host star</th><th>Planets</th><th>Planets in the system</th></tr></thead>
+<tbody>{_multi_rows}</tbody></table></div></section>""")
 
 # ------------------------------------------------------------ compare + saved
 PAGES["compare/index.html"] = page(
@@ -369,6 +375,7 @@ Anything the archive has not measured shows as \u201cnot measured\u201d — on e
   <div class="filters"><label class="fld">Add a planet
     <select data-cmp-select></select></label>
     <p><button class="btn" type="button" data-cmp-add>Add to comparison</button></p></div>
+  <p class="small" data-cmp-note role="status"></p>
   <div data-cmp-table></div>
 </div>
 <div class="ad-slot" data-slot="in-content"></div>""")
@@ -395,20 +402,20 @@ for _p in DETAIL:
         _sib_html = ("<section><h2>Other planets around " + esc(_p["h"]) + "</h2><p>" +
                      ", ".join(planet_link(q) for q in _siblings) + "</p></section>")
     PAGES[f"planet/{_p['slug']}/index.html"] = page(
-        f"{esc(_p['n'])} — Exoplanet Facts From the NASA Archive | FarWorlds",
+        f"{esc(_p['n'])} — Exoplanet Facts | FarWorlds",
         f"{esc(_p['n'])}: radius {fmt(_p['r'], ' Earth radii')}, distance {fmt(_p['dist'], ' pc')}, discovered {fmt(_p['y'])}"
-        f" by {esc(fmt(_p['m']))}. Every figure from the NASA Exoplanet Archive, fetched {FETCH_DATE}.",
+        f" by {esc(fmt(_p['m']))}. NASA Exoplanet Archive data.",
         f"/planet/{_p['slug']}/", f"""
 <section class="hero"><p class="kicker">Exoplanet</p><h1>{esc(_p['n'])}</h1>
 <p class="lede">A confirmed exoplanet orbiting {esc(_p['h'])}. Every figure below is the archive's
 own value; anything not measured is labelled exactly that.</p>
-<p><button type="button" class="save-btn" data-save="{esc(_p['slug'])}">☆ Save</button>
+<p><button type="button" class="save-btn" data-save="{esc(_p['slug'])}" aria-pressed="false">☆ Save</button>
 <a class="cmp-add" href="/compare/?add={esc(_p['slug'])}">Compare this planet</a></p></section>
 <section><table class="data"><tbody>
 <tr><th>Host star</th><td>{esc(_p['h'])}</td></tr>
 <tr><th>Star spectral type</th><td>{esc(fmt(_p['sp']))}</td></tr>
 <tr><th>Stars in system</th><td>{esc(fmt(_p['snum']))}</td></tr>
-<tr><th>Distance from Earth</th><td>{fmt(_p['dist'], ' parsecs')}</td></tr>
+<tr><th>Distance from Earth</th><td>{fmt(_p['dist'], ' parsecs')}{'' if _p['dist'] is None else f" (≈ {fmt(ly(_p['dist']))} light-years)"}</td></tr>
 <tr><th>Radius</th><td>{fmt(_p['r'], ' Earth radii (R⊕)')}</td></tr>
 <tr><th>Mass</th><td>{fmt(_p['mass'], ' Earth masses (M⊕)')}</td></tr>
 <tr><th>Orbital period</th><td>{fmt(_p['per'], ' days')}</td></tr>
@@ -444,19 +451,19 @@ _blurb_html = "".join(f"<h3>{esc(m)} — {c:,} planets</h3><p>{METHOD_BLURBS.get
 PAGES["how-exoplanets-are-found/index.html"] = page(
     "How Exoplanets Are Found — Every Discovery Method, Counted | FarWorlds",
     f"How exoplanets are discovered, with the archive's own counts: of {COUNT_FMT} confirmed planets, "
-    f"{METHOD_COUNTS.most_common(1)[0][1]:,} were found by the transit method alone. Every method explained plainly.",
+    f"{METHOD_COUNTS.most_common(1)[0][1]:,} were found by transit alone. Every method explained plainly.",
     "/how-exoplanets-are-found/", f"""
 <section class="hero"><p class="kicker">Methods</p><h1>How exoplanets are found</h1>
 <p class="lede">Nobody sees most of these planets directly. Astronomers infer them from what they do
 to their star's light and motion — and the archive records which trick found each one. These counts
 are the archive's own, from the data fetched {FETCH_DATE}.</p></section>
-<section><table class="data"><thead><tr><th>Method</th><th>Planets</th><th>Share</th></tr></thead>
-<tbody>{_method_rows}</tbody></table></section>
+<section><div class="tbl-wrap"><table class="data"><thead><tr><th>Method</th><th>Planets</th><th>Share</th></tr></thead>
+<tbody>{_method_rows}</tbody></table></div></section>
 <section>{_blurb_html}</section>""")
 
 PAGES["data-sources/index.html"] = page(
     "Data Sources — NASA Exoplanet Archive | FarWorlds",
-    "FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC), Planetary Systems Composite Data — what it is, when we fetched it, and what we do with missing values.",
+    "FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC) Planetary Systems Composite Data — what it is, when we fetched it, missing values.",
     "/data-sources/", f"""
 <section class="hero"><h1>Data sources</h1></section>
 <section>
@@ -469,7 +476,8 @@ for every confirmed exoplanet.</p>
 <li><strong>Rows fetched:</strong> {META['rows_csv']:,} — every row was baked into this site's dataset; the explorer's counts come from that data.</li>
 <li><strong>Fields used:</strong> planet name, host star, number of stars in the system, discovery year, discovery method, discovery facility, orbital period, radius, mass, equilibrium temperature, distance, and the star's spectral type.</li>
 <li><strong>Missing values:</strong> shown as \u201cnot measured\u201d. They are never estimated, interpolated or filled in — the one exception is the clearly labelled Earth-similarity estimate, computed only from radius and equilibrium temperature and described everywhere as {SIM_LABEL}.</li>
-<li><strong>Detail-page cap:</strong> pages are generated for the {DETAIL_CAP:,} most complete records among planets with both radius and distance measured (completeness = number of the fields above that are present; ties are broken by nearest first). All {COUNT_FMT} planets remain searchable in the explorer.</li>
+<li><strong>Detail pages:</strong> every one of the {COUNT_FMT} planets has its own page, generated from its archive row; fields the archive has not measured show as \u201cnot measured\u201d there too. (Until 8 December 2026 only the 1,500 most complete records had pages while the explorer linked to all of them — the deep review that day removed the cap.)</li>
+<li><strong>Light-years:</strong> distances are the archive's parsecs; where a light-year figure is shown it is a pure unit conversion (1 parsec = 3.26156 light-years), not a separate measurement.</li>
 </ul>
 <p>The archive is a living dataset — new planets are confirmed and values are revised. This site is a
 snapshot dated {FETCH_DATE}; the live archive at exoplanetarchive.ipac.caltech.edu is always the
@@ -499,7 +507,7 @@ come back to a new planet of the day.</p>
 
 PAGES["faq/index.html"] = page(
     "FAQ — FarWorlds",
-    "FarWorlds questions answered: where the data comes from, what \u201cnot measured\u201d means, what the Earth-similarity estimate is, and why this is astronomy, not astrology.",
+    "FarWorlds questions answered: where the data comes from, what \u201cnot measured\u201d means, what the Earth-similarity estimate is — astronomy, not astrology.",
     "/faq/", f"""
 <section class="hero"><h1>Frequently asked questions</h1></section>
 <section>{faq_html(FAQS)}</section>""", faq_ld(FAQS))
@@ -514,8 +522,9 @@ PAGES["privacy/index.html"] = page(
 data file, and your searches, filters, comparisons and saved collection are handled on your own
 device — they are never sent to a server, logged, or shared. Your saved planets are stored only in
 your browser's local storage and are deleted if you clear this site's data. There is no account and
-we ask for no personal details. This site shows ads served by Adsterra; ad partners may use cookies
-to show and measure ads.</p>
+we ask for no personal details. Advertising slots on this site are reserved for Adsterra; while the
+ad setup is being completed the slots may appear empty, and once ads are active, ad partners may use
+cookies to show and measure ads.</p>
 </section>""")
 
 PAGES["404.html"] = head("Page not found — FarWorlds", "That page is not here.", "/404.html", noindex=True) + """

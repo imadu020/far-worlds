@@ -228,3 +228,35 @@ button.chip.copied .chip-score{background:#fff;color:var(--accent)}
 .cmp-add{font-weight:700;margin-left:8px}
 .planet-card h3{margin-top:0}
 .filters .fld input[type="number"]{width:100%}
+
+/* ---- 8 Dec 2026 deep-review fixes (REVIEW_8DEC.md) ---- */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+.btn,.card,button.chip,.save-btn{transition-timing-function:var(--ease)}
+/* Text links in the deep brand teal — the cyan accent measures 1.54:1 on
+   white and fails WCAG AA at any size; the cyan stays for fills and marks. */
+a{color:var(--brand-ink)}
+.card .card-go,.sister-go{color:var(--brand-ink)}
+.btn{color:#10222a}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--brand-deep);outline-offset:2px}
+/* Touch targets ≥44px (probe-measured before: nav 39.9px, Save 31px,
+   Compare links 19px, compare × 20×13.8px) */
+.site-head nav a{padding:11px 12px}
+.save-btn{min-height:44px;padding:10px 16px;display:inline-flex;align-items:center}
+.cmp-add{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+.chip-remove{min-width:44px;min-height:44px;padding:0}
+.fld-inline{min-height:44px}
+/* Wide data tables scroll inside a wrapper — the page itself never
+   scrolls sideways (lists tables measured 572px wide at a 360px viewport) */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+[data-cmp-table]{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* The big search field is a planet search, not a word puzzle — the fleet
+   kit's letter-spacing/lowercase on .fld-big was a leftover from another site */
+.fld-big input{letter-spacing:normal;text-transform:none}
+/* Ad CLS reserves once a slot carries content (empty slots still remove
+   themselves via ads.js, so nothing is reserved for a slot that never fills) */
+.ad-slot:not(:empty){min-height:270px}
+.ad-slot.leader-slot:not(:empty){min-height:118px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

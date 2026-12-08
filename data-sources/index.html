@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data Sources — NASA Exoplanet Archive | FarWorlds</title>
-<meta name="description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC), Planetary Systems Composite Data — what it is, when we fetched it, and what we do with missing values.">
+<meta name="description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC) Planetary Systems Composite Data — what it is, when we fetched it, missing values.">
 <link rel="canonical" href="https://far-worlds.pages.dev/data-sources/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FarWorlds">
 <meta property="og:title" content="Data Sources — NASA Exoplanet Archive | FarWorlds">
-<meta property="og:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC), Planetary Systems Composite Data — what it is, when we fetched it, and what we do with missing values.">
+<meta property="og:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC) Planetary Systems Composite Data — what it is, when we fetched it, missing values.">
 <meta property="og:url" content="https://far-worlds.pages.dev/data-sources/">
 <meta property="og:image" content="https://far-worlds.pages.dev/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Data Sources — NASA Exoplanet Archive | FarWorlds">
-<meta name="twitter:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC), Planetary Systems Composite Data — what it is, when we fetched it, and what we do with missing values.">
+<meta name="twitter:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC) Planetary Systems Composite Data — what it is, when we fetched it, missing values.">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
@@ -46,7 +46,8 @@ for every confirmed exoplanet.</p>
 <li><strong>Rows fetched:</strong> 6,476 — every row was baked into this site's dataset; the explorer's counts come from that data.</li>
 <li><strong>Fields used:</strong> planet name, host star, number of stars in the system, discovery year, discovery method, discovery facility, orbital period, radius, mass, equilibrium temperature, distance, and the star's spectral type.</li>
 <li><strong>Missing values:</strong> shown as “not measured”. They are never estimated, interpolated or filled in — the one exception is the clearly labelled Earth-similarity estimate, computed only from radius and equilibrium temperature and described everywhere as a rough size-and-temperature similarity estimate, not a habitability verdict.</li>
-<li><strong>Detail-page cap:</strong> pages are generated for the 1,500 most complete records among planets with both radius and distance measured (completeness = number of the fields above that are present; ties are broken by nearest first). All 6,476 planets remain searchable in the explorer.</li>
+<li><strong>Detail pages:</strong> every one of the 6,476 planets has its own page, generated from its archive row; fields the archive has not measured show as “not measured” there too. (Until 8 December 2026 only the 1,500 most complete records had pages while the explorer linked to all of them — the deep review that day removed the cap.)</li>
+<li><strong>Light-years:</strong> distances are the archive's parsecs; where a light-year figure is shown it is a pure unit conversion (1 parsec = 3.26156 light-years), not a separate measurement.</li>
 </ul>
 <p>The archive is a living dataset — new planets are confirmed and values are revised. This site is a
 snapshot dated 7 December 2026; the live archive at exoplanetarchive.ipac.caltech.edu is always the

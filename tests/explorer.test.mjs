@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { similarity, filterPlanets, planetOfDay, toggleSaved, loadSaved } = require("../assets/js/explorer.js");
+const { similarity, filterPlanets, planetOfDay, toggleSaved, loadSaved, fmt, ly } = require("../assets/js/explorer.js");
 
 let pass = 0, fail = 0;
 function check(name, cond) {
@@ -72,11 +72,21 @@ check("saved collection round-trips through storage", loadSaved(mem).join() === 
 toggleSaved("a-b", mem);
 check("toggling again removes the planet", loadSaved(mem).length === 0);
 
-/* ---------- detail-page count matches the stated cap rule ---------- */
-const eligible = planets.filter((p) => p.r !== null && p.dist !== null).length;
-const expected = Math.min(1500, eligible);
-const built = readdirSync(new URL("../planet/", import.meta.url)).length;
-check(`detail pages (${built}) match cap rule: min(1500, eligible ${eligible})`, built === expected);
+/* ---------- detail pages cover EVERY planet (8 Dec 2026 deep review) ----------
+   The old 1,500-page cap left explorer cards and the planet of the day
+   linking to unbuilt pages (the Largest top-5 all 404'd). The cap is gone:
+   every planet in the dataset must have a built page. */
+const builtDirs = new Set(readdirSync(new URL("../planet/", import.meta.url)));
+check(`detail pages (${builtDirs.size}) cover every planet in the dataset (${planets.length})`,
+  builtDirs.size === planets.length && planets.every((p) => builtDirs.has(p.slug)));
+
+/* ---------- display formatter: strings must not become NaN ---------- */
+check("fmt passes strings through untouched (compare Host/Method/Star rows)",
+  fmt("Transit") === "Transit" && fmt("Radial Velocity") === "Radial Velocity" && fmt("M5.5 V") === "M5.5 V");
+check("fmt rounds numbers to 3dp", fmt(1.30119) === "1.301" && fmt(11.18465) === "11.185");
+check("fmt shows unmeasured values honestly", fmt(null) === "not measured" && fmt(undefined) === "not measured");
+check("light-year conversion is the exact parsec factor (1 pc = 3.26156 ly)",
+  ly(1.30119) === 4.24 && ly(null) === null);
 
 /* ---------- ads: placeholder-only config + inert hook + slots in built pages ---------- */
 const adsSrc = read("assets/js/ads.js");
@@ -107,7 +117,7 @@ for (const rel of ["index.html", "compare/index.html", "planet/proxima-cen-b/ind
 }
 check("homepage has the in-content slot", count(read("index.html"), "in-content") === 1);
 check("sitemap URL count matches built pages (minus 404)",
-  (read("sitemap.xml").match(/<loc>/g) || []).length === 1516);
+  (read("sitemap.xml").match(/<loc>/g) || []).length === 6492);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

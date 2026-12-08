@@ -27,14 +27,14 @@ keep a saved collection, and get a deterministic planet of the day.
   equilibrium temperature only), labelled everywhere as *a rough
   size-and-temperature similarity estimate, not a habitability verdict*.
 
-## Pages & the detail-page cap rule
+## Pages & detail pages
 
-- Build: `python3 build.py` → **1,517 pages** (incl. 404) + sitemap.xml + robots.txt.
-- **Detail-page cap rule:** pages are generated for the **1,500 most complete**
-  records among planets with **both radius and distance measured** (6,399
-  eligible of 6,476). Completeness = number of used fields present; ties are
-  broken by nearest first. All 6,476 planets remain fully searchable in the
-  explorer regardless of the cap.
+- Build: `python3 build.py` → **6,493 pages** (incl. 404) + sitemap.xml + robots.txt.
+- **Detail pages: every planet has one.** Until 8 Dec 2026 a cap generated
+  pages only for the 1,500 most complete records while the explorer linked to
+  all 6,476 — the Largest top-5 and the planet of the day 404'd. The deep
+  review that day (REVIEW_8DEC.md) removed the cap: all 6,476 planets get a
+  page, with unmeasured fields shown as "not measured".
 - Curated lists (nearest, largest, smallest, hottest, most recent, most
   Earth-like by the labelled estimate, multi-planet systems) are computed by
   the build from the data — never hand-picked.

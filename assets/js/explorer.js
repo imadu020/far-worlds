@@ -22,6 +22,18 @@ function similarity(p) {
   return Math.min(1, Math.max(0, v));
 }
 
+/* Display formatter: numbers round to 3dp; strings pass through untouched
+   (the compare table's Host star / Method / Star type rows showed "NaN"
+   when this rounded strings — fixed in the 8 Dec 2026 deep review). */
+function fmt(v, unit) {
+  if (v == null) return "not measured";
+  if (typeof v === "number") return (Math.round(v * 1000) / 1000) + (unit || "");
+  return String(v);
+}
+
+/* Light-years for a parsec distance (unit conversion, not a measurement). */
+function ly(pc) { return pc == null ? null : Math.round(pc * 3.26156 * 100) / 100; }
+
 function filterPlanets(list, o) {
   o = o || {};
   var q = (o.q || "").toLowerCase();
@@ -84,13 +96,12 @@ function toggleSaved(slug, store) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { similarity, filterPlanets, sortPlanets, planetOfDay, todayStr, loadSaved, toggleSaved, SAVE_KEY };
+  module.exports = { similarity, filterPlanets, sortPlanets, planetOfDay, todayStr, loadSaved, toggleSaved, SAVE_KEY, fmt, ly };
 }
 
 /* ---------------- browser UI ---------------- */
 if (typeof document !== "undefined") {
   var PLANETS = null;
-  function fmt(v, unit) { return v == null ? "not measured" : (Math.round(v * 1000) / 1000) + (unit || ""); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function load() {
     if (PLANETS) return Promise.resolve(PLANETS);
@@ -115,7 +126,7 @@ if (typeof document !== "undefined") {
     var sim = similarity(p);
     return '<article class="card planet-card"><h3><a href="/planet/' + esc(p.slug) + '/">' + esc(p.n) + "</a></h3>" +
       '<p class="small">Host star: ' + esc(p.h) + (p.sp ? " (" + esc(p.sp) + ")" : "") + "</p>" +
-      "<p>Radius: <strong>" + fmt(p.r, " R⊕") + "</strong> · Distance: <strong>" + fmt(p.dist, " pc") + "</strong><br>" +
+      "<p>Radius: <strong>" + fmt(p.r, " R⊕") + "</strong> · Distance: <strong>" + fmt(p.dist, " pc") + (p.dist == null ? "" : " (≈ " + fmt(ly(p.dist)) + " ly)") + "</strong><br>" +
       "Discovered: " + (p.y == null ? "not recorded" : p.y) + (p.m ? " · " + esc(p.m) : "") +
       (sim == null ? "" : '<br><span class="sim">Earth-similarity estimate: ' + sim.toFixed(2) + "</span>") + "</p>" +
       saveBtn(p) + ' <a class="cmp-add" href="/compare/?add=' + esc(p.slug) + '">Compare</a></article>';
@@ -129,11 +140,9 @@ if (typeof document !== "undefined") {
       els[k] = root.querySelector("[data-f-" + k + "]");
     });
     load().then(function (list) {
-      var methods = [];
-      list.forEach(function (p) { if (p.m && methods.indexOf(p.m) === -1) methods.push(p.m); });
-      methods.sort().forEach(function (m) {
-        var op = document.createElement("option"); op.value = m; op.textContent = m; els.method.appendChild(op);
-      });
+      /* Method options are rendered statically by build.py (with counts).
+         A JS append loop here used to add every method a second time —
+         removed in the 8 Dec 2026 deep review. */
       function num(el) { var v = parseFloat(el.value); return isNaN(v) ? null : v; }
       function run() {
         var out = filterPlanets(list, {
@@ -175,13 +184,18 @@ if (typeof document !== "undefined") {
         var op = document.createElement("option"); op.value = p.slug; op.textContent = p.n; sel.appendChild(op);
       });
       function render() {
-        var rows = [["Host star", "h"], ["Distance (pc)", "dist"], ["Radius (R⊕)", "r"], ["Mass (M⊕)", "mass"],
+        var rows = [["Host star", "h"], ["Distance", "dist"], ["Radius (R⊕)", "r"], ["Mass (M⊕)", "mass"],
           ["Orbital period (days)", "per"], ["Equilibrium temp (K)", "eqt"], ["Discovered", "y"], ["Method", "m"], ["Star type", "sp"]];
         var html = '<table class="data"><thead><tr><th></th>' + picks.map(function (s) {
           return "<th>" + esc(bySlug[s].n) + ' <button type="button" class="chip-remove" data-unpick="' + esc(s) + '" aria-label="Remove">×</button></th>';
         }).join("") + "</tr></thead><tbody>";
         rows.forEach(function (r) {
-          html += "<tr><th>" + r[0] + "</th>" + picks.map(function (s) { return "<td>" + esc(fmt(bySlug[s][r[1]])) + "</td>"; }).join("") + "</tr>";
+          html += "<tr><th>" + r[0] + "</th>" + picks.map(function (s) {
+            var v = bySlug[s][r[1]];
+            var cell = fmt(v);
+            if (r[1] === "dist" && v != null) cell = fmt(v, " pc") + " (≈ " + fmt(ly(v)) + " ly)";
+            return "<td>" + esc(cell) + "</td>";
+          }).join("") + "</tr>";
         });
         html += "<tr><th>Earth-similarity estimate</th>" + picks.map(function (s) {
           var v = similarity(bySlug[s]); return "<td>" + (v == null ? "not measured" : v.toFixed(2)) + "</td>";
@@ -189,12 +203,19 @@ if (typeof document !== "undefined") {
           '<p class="small">The similarity figure is a rough size-and-temperature similarity estimate, not a habitability verdict.</p>';
         root.querySelector("[data-cmp-table]").innerHTML = picks.length ? html : '<p class="small">Pick up to 3 planets to compare them side by side.</p>';
       }
+      var note = root.querySelector("[data-cmp-note]");
       root.addEventListener("click", function (e) {
         var u = e.target.closest ? e.target.closest("[data-unpick]") : null;
-        if (u) { picks = picks.filter(function (s) { return s !== u.getAttribute("data-unpick"); }); render(); }
+        if (u) { picks = picks.filter(function (s) { return s !== u.getAttribute("data-unpick"); }); if (note) note.textContent = ""; render(); }
       });
       root.querySelector("[data-cmp-add]").addEventListener("click", function () {
-        if (sel.value && picks.indexOf(sel.value) === -1 && picks.length < 3) picks.push(sel.value);
+        if (sel.value && picks.indexOf(sel.value) === -1 && picks.length < 3) {
+          picks.push(sel.value);
+          if (note) note.textContent = "";
+        } else if (sel.value && picks.indexOf(sel.value) === -1 && picks.length >= 3) {
+          /* Was a silent refusal — a first-time user got no feedback at all. */
+          if (note) note.textContent = "You can compare up to 3 planets — remove one (×) to add another.";
+        }
         render();
       });
       if (params.get("add") && bySlug[params.get("add")]) picks.push(params.get("add"));
