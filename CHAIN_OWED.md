@@ -1,18 +1,23 @@
-# Launch chain owed — FarWorlds (built 7 Dec 2026, repo-complete, NOT live)
+# Launch chain owed — FarWorlds (built 7 Dec 2026; LIVE 8 Dec 2026)
 
-All steps need the owner's signed-in Chrome / fleet accounts, per the
-standard fleet chain. Nothing here blocks the build; the site is complete
-and verified locally (tests 32/32).
+The site is complete and verified locally (tests 32/32). Repo, Pages and
+IndexNow are DONE (8 Dec 2026); the remaining steps below still need the
+owner's signed-in Chrome / fleet accounts, per the standard fleet chain.
 
-1. **GitHub repo** `imadu020/far-worlds` — create in the cloud browser
-   (the fleet PAT cannot create repos), then push this repo (branch `main`).
-2. **Cloudflare Pages** project `far-worlds` (legacy import flow,
-   production branch `main`, framework None, build command EMPTY, output `/`)
-   → confirms the live URL https://far-worlds.pages.dev. If the name is
-   taken and a suffixed URL is issued instead, update `BASE` in build.py,
-   rebuild, and re-push before continuing.
-3. **IndexNow** — ping all sitemap URLs once live (key
-   `0e161d367e5cb0478f8d455e7de99ad5`, key file already at repo root).
+1. ✅ **DONE 8 Dec 2026 — GitHub repo** `imadu020/far-worlds` created and
+   this repo pushed (branch `main`; initial push commit `785f6f4`,
+   ls-remote verified remote main == local HEAD).
+2. ✅ **DONE 8 Dec 2026 — Cloudflare Pages** project `far-worlds`
+   (production branch `main`) live at https://far-worlds.pages.dev
+   (NOT suffixed — `BASE` in build.py already matched, no change needed).
+   Live-verified: homepage, an inner planet page and sitemap.xml (1,516
+   URLs) all serve HTTP 200.
+3. ✅ **DONE 8 Dec 2026 — IndexNow** — all 1,516 sitemap URLs submitted
+   to https://api.indexnow.org/indexnow, HTTP 200. Note: the key file at
+   repo root was EMPTY as built, so verification first failed (HTTP 403
+   SiteVerificationNotCompleted); the key was written into
+   `0e161d367e5cb0478f8d455e7de99ad5.txt` (commit `1060fe3`), pushed, and
+   the resubmission succeeded after verification propagated.
 4. **GSC** — create property, verify, submit sitemap. (No verification meta
    is in the heads yet — add the account token to `head()` in build.py when
    the property is created, rebuild, push.)
