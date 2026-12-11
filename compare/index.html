@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compare Exoplanets Side by Side | FarWorlds</title>
-<meta name="description" content="Compare up to 3 exoplanets side by side — radius, mass, distance, temperature, discovery method — every figure straight from the NASA Exoplanet Archive.">
+<title>Compare Exoplanets vs Earth, Side by Side | FarWorlds</title>
+<meta name="description" content="Compare up to 3 exoplanets side by side against Earth — radius, mass, distance, temperature and discovery method, straight from the NASA Exoplanet Archive.">
 <link rel="canonical" href="https://far-worlds.pages.dev/compare/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FarWorlds">
-<meta property="og:title" content="Compare Exoplanets Side by Side | FarWorlds">
-<meta property="og:description" content="Compare up to 3 exoplanets side by side — radius, mass, distance, temperature, discovery method — every figure straight from the NASA Exoplanet Archive.">
+<meta property="og:title" content="Compare Exoplanets vs Earth, Side by Side | FarWorlds">
+<meta property="og:description" content="Compare up to 3 exoplanets side by side against Earth — radius, mass, distance, temperature and discovery method, straight from the NASA Exoplanet Archive.">
 <meta property="og:url" content="https://far-worlds.pages.dev/compare/">
 <meta property="og:image" content="https://far-worlds.pages.dev/assets/og.png">
+<meta property="og:image:alt" content="FarWorlds — exoplanet explorer over the NASA Exoplanet Archive">
+<meta name="theme-color" content="#006064">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Compare Exoplanets Side by Side | FarWorlds">
-<meta name="twitter:description" content="Compare up to 3 exoplanets side by side — radius, mass, distance, temperature, discovery method — every figure straight from the NASA Exoplanet Archive.">
+<meta name="twitter:title" content="Compare Exoplanets vs Earth, Side by Side | FarWorlds">
+<meta name="twitter:description" content="Compare up to 3 exoplanets side by side against Earth — radius, mass, distance, temperature and discovery method, straight from the NASA Exoplanet Archive.">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
@@ -23,29 +25,36 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FarWorlds","url":"https://far-worlds.pages.dev/"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FarWorlds", "item": "https://far-worlds.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Compare Exoplanets Side by Side", "item": "https://far-worlds.pages.dev/compare/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FarWorlds", "item": "https://far-worlds.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Compare Exoplanets vs Earth, Side by Side", "item": "https://far-worlds.pages.dev/compare/"}]}</script>
 </head>
 <body>
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="/"><span class="logo-mark"><img src="/assets/img/logo.svg" alt="" width="38" height="38"></span>Far<span>Worlds</span></a>
-    <nav><a href="/">Explorer</a><a href="/lists/">Lists</a><a href="/compare/">Compare</a><a href="/saved/">Saved</a><a href="/how-exoplanets-are-found/">How Planets Are Found</a><a href="/data-sources/">Data Sources</a><a href="/about/">About</a></nav>
+    <nav><a href="/">Explorer</a><a href="/lists/">Lists</a><a href="/compare/">Compare</a><a href="/how-many-exoplanets/">How Many?</a><a href="/travel-time-calculator/">Travel Time</a><a href="/random-exoplanet/">Random Planet</a><a href="/size-comparison/">Size vs Earth</a><a href="/saved/">Saved</a></nav>
   </div>
 </header>
 <main>
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 
-<section class="hero"><p class="kicker">Compare</p><h1>Compare up to 3 planets, <span>side by side</span></h1>
-<p class="lede">Pick planets from the full archive list and see their measured figures in one table.
-Anything the archive has not measured shows as “not measured” — on every planet, equally.</p></section>
+<section class="hero"><p class="kicker">Compare</p><h1>Compare exoplanets <span>vs Earth</span></h1>
+<p class="lede">Type any planet name from the full archive, add up to 3, and see their measured figures
+in one table with Earth as the reference column. Anything the archive has not measured shows as
+“not measured” — on every planet, equally.</p></section>
 <div data-compare>
-  <div class="filters"><label class="fld">Add a planet
-    <select data-cmp-select></select></label>
+  <div class="filters"><label class="fld">Add a planet — type to search all 6,476
+    <input type="text" data-cmp-input list="cmp-planets" autocomplete="off" placeholder="e.g. TRAPPIST-1 e">
+    <datalist id="cmp-planets"></datalist></label>
     <p><button class="btn" type="button" data-cmp-add>Add to comparison</button></p></div>
   <p class="small" data-cmp-note role="status"></p>
   <div data-cmp-table></div>
 </div>
-<div class="ad-slot" data-slot="in-content"></div><div class="ad-slot" data-slot="page-bottom"></div>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>Good comparisons to start with</h2>
+<p><a href="/compare/?add=trappist-1-e">TRAPPIST-1 e vs Earth</a> ·
+<a href="/compare/?add=proxima-cen-b">Proxima Cen b vs Earth</a> ·
+<a href="/compare/?add=kepler-442-b">Kepler-442 b vs Earth</a> ·
+<a href="/size-comparison/">Or see any planet drawn to scale beside Earth</a></p></section><div class="ad-slot" data-slot="page-bottom"></div>
 </main>
 <section class="sisters">
   <h2>Related sites</h2>
@@ -56,6 +65,7 @@ Anything the archive has not measured shows as “not measured” — on every p
   <div class="site-foot-in">
   <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched 7 December 2026.</p>
   <p class="foot-note">FarWorlds is an astronomy site. Every planet figure here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched 7 December 2026; values the archive has not measured are shown as “not measured” and are never estimated or filled in. The Earth-similarity figure is a rough size-and-temperature similarity estimate, not a habitability verdict.</p>
+  <p class="small"><a href="/how-many-exoplanets/">How many exoplanets?</a> · <a href="/how-exoplanets-are-found/">How exoplanets are found</a> · <a href="/travel-time-calculator/">Travel time calculator</a> · <a href="/random-exoplanet/">Random exoplanet</a> · <a href="/size-comparison/">Size vs Earth</a></p>
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exoplanet Travel Time Calculator | FarWorlds</title>
+<meta name="description" content="How long to travel to any of the 6,476 confirmed exoplanets? Pick a planet and a speed — Voyager, 1% or 10% of light speed — and get Earth and ship time.">
+<link rel="canonical" href="https://far-worlds.pages.dev/travel-time-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FarWorlds">
+<meta property="og:title" content="Exoplanet Travel Time Calculator | FarWorlds">
+<meta property="og:description" content="How long to travel to any of the 6,476 confirmed exoplanets? Pick a planet and a speed — Voyager, 1% or 10% of light speed — and get Earth and ship time.">
+<meta property="og:url" content="https://far-worlds.pages.dev/travel-time-calculator/">
+<meta property="og:image" content="https://far-worlds.pages.dev/assets/og.png">
+<meta property="og:image:alt" content="FarWorlds — exoplanet explorer over the NASA Exoplanet Archive">
+<meta name="theme-color" content="#006064">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Exoplanet Travel Time Calculator | FarWorlds">
+<meta name="twitter:description" content="How long to travel to any of the 6,476 confirmed exoplanets? Pick a planet and a speed — Voyager, 1% or 10% of light speed — and get Earth and ship time.">
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FarWorlds","url":"https://far-worlds.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long would it take to travel to the nearest exoplanet?", "acceptedAnswer": {"@type": "Answer", "text": "The nearest exoplanets, Proxima Cen b and d, are about 4.24 light-years away. Light takes 4.24 years; at 10% of light speed the cruise alone takes about 42 years, and at Voyager 1's speed (about 17 km/s) roughly 75,000 years."}}, {"@type": "Question", "name": "How is the travel time calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Earth-frame cruise time is distance in light-years divided by speed as a fraction of light speed. Ship-frame time divides that by the Lorentz factor gamma = 1/sqrt(1 - v\u00b2/c\u00b2), because a fast traveller's clock runs slow. Acceleration, braking and fuel are not included \u2014 this is the constant-speed cruise only, and it says so wherever the number appears."}}, {"@type": "Question", "name": "Can we travel at 10% of the speed of light?", "acceptedAnswer": {"@type": "Answer", "text": "Not today. The fastest human-made objects move at well under 0.1% of light speed. Speeds like 10% of c are shown because they are the scale at which interstellar trips fit inside a human lifetime, not because a ship exists that can do it."}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FarWorlds", "item": "https://far-worlds.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Exoplanet Travel Time Calculator", "item": "https://far-worlds.pages.dev/travel-time-calculator/"}]}</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark"><img src="/assets/img/logo.svg" alt="" width="38" height="38"></span>Far<span>Worlds</span></a>
+    <nav><a href="/">Explorer</a><a href="/lists/">Lists</a><a href="/compare/">Compare</a><a href="/how-many-exoplanets/">How Many?</a><a href="/travel-time-calculator/">Travel Time</a><a href="/random-exoplanet/">Random Planet</a><a href="/size-comparison/">Size vs Earth</a><a href="/saved/">Saved</a></nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero"><p class="kicker">Travel time calculator</p>
+<h1>How long would it take to <span>reach an exoplanet?</span></h1>
+<p class="lede">Pick any of the 6,476 confirmed planets and a cruise speed. The nearest,
+Proxima Cen b, is about 4.24 light-years away: roughly 42 years at 10% of light
+speed, and about 75,000 years at Voyager 1's speed. Distances are the archive's own.</p></section>
+<div class="tool" data-travel>
+  <div class="filters">
+    <label class="fld">Destination planet — type to search
+      <input type="text" data-t-planet list="travel-planets" autocomplete="off" value="Proxima Cen b">
+      <datalist id="travel-planets"></datalist></label>
+    <label class="fld">Or distance (light-years)
+      <input type="number" data-t-dist min="0" step="any" value="4.24"></label>
+    <label class="fld">Cruise speed (% of light speed)
+      <input type="number" data-t-speed min="0" max="99.9" step="any" value="10"></label>
+  </div>
+  <div class="preset-row" role="group" aria-label="Speed presets">
+    <button type="button" class="preset" data-t-preset="voyager">Voyager 1 · ~17 km/s</button>
+    <button type="button" class="preset" data-t-preset="parker">Parker Solar Probe · ~192 km/s</button>
+    <button type="button" class="preset" data-t-preset="1">1% of light speed</button>
+    <button type="button" class="preset" data-t-preset="10">10% of light speed</button>
+    <button type="button" class="preset" data-t-preset="50">50% of light speed</button>
+  </div>
+  <div class="calc-result" data-t-result role="status"></div>
+  <p class="small">Constant-speed cruise only: acceleration, braking, fuel and shielding are not
+  included. Ship time uses special relativity (time dilation); at everyday speeds it matches Earth time.</p>
+</div>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>The 10 nearest exoplanets — travel times</h2>
+<div class="tbl-wrap"><table class="data"><thead><tr><th>Planet</th><th>Distance (light-years)</th>
+<th>At 10% of light speed</th><th>At Voyager 1 speed (~17 km/s)</th></tr></thead>
+<tbody><tr><td><a href="/planet/proxima-cen-d/">Proxima Cen d</a></td><td>4.24</td><td>42 years</td><td>74,772 years</td></tr><tr><td><a href="/planet/proxima-cen-b/">Proxima Cen b</a></td><td>4.24</td><td>42 years</td><td>74,772 years</td></tr><tr><td><a href="/planet/barnard-d/">Barnard d</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/barnard-b/">Barnard b</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/barnard-e/">Barnard e</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/barnard-c/">Barnard c</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/eps-eri-b/">eps Eri b</a></td><td>10.45</td><td>104 years</td><td>184,284 years</td></tr><tr><td><a href="/planet/gj-887-d/">GJ 887 d</a></td><td>10.72</td><td>107 years</td><td>189,046 years</td></tr><tr><td><a href="/planet/gj-887-c/">GJ 887 c</a></td><td>10.72</td><td>107 years</td><td>189,046 years</td></tr><tr><td><a href="/planet/gj-887-b/">GJ 887 b</a></td><td>10.72</td><td>107 years</td><td>189,046 years</td></tr></tbody></table></div>
+<p class="small">Cruise time only, computed from the archive distance (1 parsec = 3.26156 light-years).</p></section>
+<section><h2>Questions</h2><h3>How long would it take to travel to the nearest exoplanet?</h3><p>The nearest exoplanets, Proxima Cen b and d, are about 4.24 light-years away. Light takes 4.24 years; at 10% of light speed the cruise alone takes about 42 years, and at Voyager 1's speed (about 17 km/s) roughly 75,000 years.</p><h3>How is the travel time calculated?</h3><p>Earth-frame cruise time is distance in light-years divided by speed as a fraction of light speed. Ship-frame time divides that by the Lorentz factor gamma = 1/sqrt(1 - v²/c²), because a fast traveller's clock runs slow. Acceleration, braking and fuel are not included — this is the constant-speed cruise only, and it says so wherever the number appears.</p><h3>Can we travel at 10% of the speed of light?</h3><p>Not today. The fastest human-made objects move at well under 0.1% of light speed. Speeds like 10% of c are shown because they are the scale at which interstellar trips fit inside a human lifetime, not because a ship exists that can do it.</p></section><div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev"><span class="sister-mark">D</span><span class="sister-body"><strong>Dreamland</strong><span>Free legal movies & anime</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#7C4DFF" href="https://animint.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>AniMint</strong><span>Anime charts, seasons & manga</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#008080" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>ETA, ESTA & ETIAS checker</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched 7 December 2026.</p>
+  <p class="foot-note">FarWorlds is an astronomy site. Every planet figure here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched 7 December 2026; values the archive has not measured are shown as “not measured” and are never estimated or filled in. The Earth-similarity figure is a rough size-and-temperature similarity estimate, not a habitability verdict.</p>
+  <p class="small"><a href="/how-many-exoplanets/">How many exoplanets?</a> · <a href="/how-exoplanets-are-found/">How exoplanets are found</a> · <a href="/travel-time-calculator/">Travel time calculator</a> · <a href="/random-exoplanet/">Random exoplanet</a> · <a href="/size-comparison/">Size vs Earth</a></p>
+  <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/explorer.js" defer></script>
+</body>
+</html>

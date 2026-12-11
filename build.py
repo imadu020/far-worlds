@@ -53,8 +53,9 @@ def ly(dist):
     return round(dist * LY_PER_PC, 2)
 
 NAV = [("Explorer", "/"), ("Lists", "/lists/"), ("Compare", "/compare/"),
-       ("Saved", "/saved/"), ("How Planets Are Found", "/how-exoplanets-are-found/"),
-       ("Data Sources", "/data-sources/"), ("About", "/about/")]
+       ("How Many?", "/how-many-exoplanets/"), ("Travel Time", "/travel-time-calculator/"),
+       ("Random Planet", "/random-exoplanet/"), ("Size vs Earth", "/size-comparison/"),
+       ("Saved", "/saved/")]
 
 DISCLAIMER = ("FarWorlds is an astronomy site. Every planet figure here comes from the NASA "
               "Exoplanet Archive's Planetary Systems Composite Data, fetched " + FETCH_DATE +
@@ -93,6 +94,8 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image:alt" content="FarWorlds — exoplanet explorer over the NASA Exoplanet Archive">
+<meta name="theme-color" content="#006064">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
@@ -148,6 +151,7 @@ def foot():
   <div class="site-foot-in">
   <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched {FETCH_DATE}.</p>
   <p class="foot-note">{DISCLAIMER}</p>
+  <p class="small"><a href="/how-many-exoplanets/">How many exoplanets?</a> · <a href="/how-exoplanets-are-found/">How exoplanets are found</a> · <a href="/travel-time-calculator/">Travel time calculator</a> · <a href="/random-exoplanet/">Random exoplanet</a> · <a href="/size-comparison/">Size vs Earth</a></p>
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
@@ -193,18 +197,33 @@ def planet_link(p):
 def planet_table(planets, cols):
     heads = "".join(f"<th>{h}</th>" for h, _ in cols)
     rows = ""
-    for p in planets:
+    for i, p in enumerate(planets, 1):
         cells = ""
         for _, key in cols:
-            if key == "name":
+            if key == "rank":
+                cells += f"<td>{i}</td>"
+            elif key == "name":
                 cells += f"<td>{planet_link(p)}</td>"
             elif key == "sim":
                 s = similarity(p)
                 cells += f"<td>{'not measured' if s is None else round(s, 2)}</td>"
+            elif key == "distly":
+                cells += f"<td>{esc(fmt(ly(p.get('dist'))))}</td>"
+            elif key == "eqtc":
+                e = p.get("eqt")
+                cells += f"<td>{'not measured' if e is None else round(e - 273.15)}</td>"
             else:
                 cells += f"<td>{esc(fmt(p.get(key)))}</td>"
         rows += f"<tr>{cells}</tr>"
     return f'<div class="tbl-wrap"><table class="data"><thead><tr>{heads}</tr></thead><tbody>{rows}</tbody></table></div>'
+
+
+def itemlist_ld(planets, path):
+    data = {"@context": "https://schema.org", "@type": "ItemList",
+            "itemListElement": [{"@type": "ListItem", "position": i,
+                                 "name": p["n"], "url": BASE + "/planet/" + p["slug"] + "/"}
+                                for i, p in enumerate(planets[:10], 1)]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 # ------------------------------------------------------------ curated lists (computed from the data)
 def _by(key, reverse=False, need=None):
@@ -224,24 +243,72 @@ MULTI = sorted(((h, ps) for h, ps in _systems.items() if len(ps) >= 2),
 MOST_SIMILAR = sorted((p for p in PLANETS if similarity(p) is not None),
                       key=lambda p: -similarity(p))[:50]
 
-LIST_COLS = [("Planet", "name"), ("Host star", "h"), ("Distance (pc)", "dist"),
-             ("Radius (R⊕)", "r"), ("Mass (M⊕)", "mass"), ("Discovered", "y")]
+LIST_COLS = [("#", "rank"), ("Planet", "name"), ("Host star", "h"), ("Distance (pc)", "dist"),
+             ("Distance (ly)", "distly"), ("Radius (R⊕)", "r"), ("Mass (M⊕)", "mass"), ("Discovered", "y")]
 
+# Query-led titles/descriptions (11 Dec 2026 SEO pass): each list answers the
+# plain question people type — "closest exoplanet to Earth", "largest
+# exoplanet", "hottest exoplanet" — with the archive's own #1 named up front.
+YEAR_MAX_EARLY = max(p["y"] for p in PLANETS if p.get("y") is not None)
+_near1, _large1, _small1, _hot1 = NEAREST[0], LARGEST[0], SMALLEST[0], HOTTEST[0]
 LISTS = [
-    ("nearest", "Nearest Exoplanets", "The closest confirmed exoplanets to Earth, by the archive's distance to their star system.", NEAREST),
-    ("largest", "Largest Exoplanets", "The biggest confirmed exoplanets by measured radius, in Earth radii.", LARGEST),
-    ("smallest", "Smallest Exoplanets", "The smallest confirmed exoplanets by measured radius, in Earth radii.", SMALLEST),
-    ("hottest", "Hottest Exoplanets", "The hottest confirmed exoplanets by equilibrium temperature, in kelvin.", HOTTEST),
-    ("most-recent", "Most Recent Discoveries", "The most recently discovered confirmed exoplanets in the archive.", RECENT),
-    ("most-earth-like", "Most Earth-Like (Estimate)", "Ranked by our Earth-similarity estimate (radius + temperature only — not a habitability verdict).", MOST_SIMILAR),
+    ("nearest", "Closest Exoplanets to Earth",
+     f"The closest confirmed exoplanets to Earth are {_near1['n']} and Proxima Cen b, about {ly(_near1['dist'])} light-years away. Top 50 nearest, from NASA archive data.",
+     NEAREST, LIST_COLS),
+    ("largest", "Largest Exoplanets Ever Found",
+     f"The largest confirmed exoplanet by measured radius is {_large1['n']} at {fmt(_large1['r'])} Earth radii. Top 50 biggest exoplanets, from NASA archive data.",
+     LARGEST, LIST_COLS),
+    ("smallest", "Smallest Exoplanets Ever Found",
+     f"The smallest confirmed exoplanet by measured radius is {_small1['n']} at {fmt(_small1['r'])} Earth radii. Top 50 smallest exoplanets, from NASA archive data.",
+     SMALLEST, LIST_COLS),
+    ("hottest", "Hottest Exoplanets Ever Found",
+     f"The hottest confirmed exoplanet by equilibrium temperature is {_hot1['n']} at {fmt(_hot1['eqt'])} K. Top 50 hottest exoplanets, from NASA archive data.",
+     HOTTEST, [("#", "rank"), ("Planet", "name"), ("Host star", "h"), ("Temp (K)", "eqt"),
+               ("Temp (°C)", "eqtc"), ("Radius (R⊕)", "r"), ("Discovered", "y"), ("Method", "m")]),
+    ("most-recent", "Newest Exoplanets Discovered",
+     "The most recently discovered confirmed exoplanets in the NASA Exoplanet Archive, newest first — with host star, distance, size and discovery year.",
+     RECENT, LIST_COLS),
+    ("most-earth-like", "Most Earth-Like Exoplanets (Estimate)",
+     "Exoplanets ranked by our Earth-similarity estimate — radius and equilibrium temperature only, not a habitability verdict. Top 50 from NASA archive data.",
+     MOST_SIMILAR, LIST_COLS + [("Similarity estimate", "sim")]),
 ]
+LIST_INTRO = {
+    "nearest": f"The closest known exoplanets are <strong>{esc(_near1['n'])}</strong> and <strong>Proxima Cen b</strong>, both orbiting Proxima Centauri about {ly(_near1['dist'])} light-years from Earth — no confirmed planet is nearer. The full top 50, nearest first:",
+    "largest": f"The largest confirmed exoplanet by measured radius is <strong>{esc(_large1['n'])}</strong> at {fmt(_large1['r'])} Earth radii (Earth = 1). The full top 50, biggest first:",
+    "smallest": f"The smallest confirmed exoplanet by measured radius is <strong>{esc(_small1['n'])}</strong> at {fmt(_small1['r'])} Earth radii — smaller than Mercury. The full top 50, smallest first:",
+    "hottest": f"The hottest confirmed exoplanet by equilibrium temperature is <strong>{esc(_hot1['n'])}</strong> at {fmt(_hot1['eqt'])} K. Equilibrium temperature is calculated from the star's heat and the planet's orbit, not a surface measurement. The full top 50:",
+    "most-recent": f"The archive grows every year — {sum(1 for p in PLANETS if p.get("y") == YEAR_MAX_EARLY):,} of its {COUNT_FMT} planets carry a {YEAR_MAX_EARLY} discovery year. The 50 most recent:",
+    "most-earth-like": "Ranked by our Earth-similarity estimate (0–1, from radius and equilibrium temperature only — " + SIM_LABEL + "). The top 50:",
+}
 
 METHOD_COUNTS = Counter(p["m"] for p in PLANETS if p.get("m"))
 YEAR_MIN = min(p["y"] for p in PLANETS if p.get("y") is not None)
 YEAR_MAX = max(p["y"] for p in PLANETS if p.get("y") is not None)
 SYSTEMS = len(_systems)
+YEAR_COUNTS = Counter(p["y"] for p in PLANETS if p.get("y") is not None)
+FACILITY_COUNTS = Counter(p["fac"] for p in PLANETS if p.get("fac"))
+MULTI_SYSTEMS = sum(1 for ps in _systems.values() if len(ps) >= 2)
+# Running total by discovery year (the archive's own year field; a planet is
+# counted in the year its discovery was published, so late confirmations can
+# still move recent years — stated on the How Many page).
+YEAR_RUNNING = []
+_run = 0
+for _y in range(YEAR_MIN, YEAR_MAX + 1):
+    _run += YEAR_COUNTS.get(_y, 0)
+    YEAR_RUNNING.append((_y, YEAR_COUNTS.get(_y, 0), _run))
 
 FAQS = [
+    ("How many exoplanets have been discovered?",
+     f"The NASA Exoplanet Archive lists {COUNT_FMT} confirmed exoplanets in {SYSTEMS:,} star systems "
+     f"(fetched {FETCH_DATE}), with {YEAR_COUNTS[YEAR_MAX]:,} carrying a {YEAR_MAX} discovery year. "
+     "The full count by year, method and telescope is on our How Many Exoplanets page."),
+    ("What is the closest exoplanet to Earth?",
+     f"Proxima Cen b and Proxima Cen d, orbiting Proxima Centauri about {ly(NEAREST[0]['dist'])} "
+     "light-years away. No confirmed planet is closer — see the Closest Exoplanets list."),
+    ("How long would it take to travel to the nearest exoplanet?",
+     f"Light itself takes about {ly(NEAREST[0]['dist'])} years. At 10% of the speed of light — far "
+     f"beyond any spacecraft built — the cruise alone would take about {ly(NEAREST[0]['dist']) / 0.1:.0f} "
+     "years. Try any planet and speed in the Travel Time Calculator."),
     ("Where does FarWorlds get its data?",
      f"Every planet here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, "
      f"fetched on {FETCH_DATE}: {COUNT_FMT} confirmed planets in {SYSTEMS:,} star systems. The full "
@@ -268,49 +335,86 @@ PAGES = {}
 
 # ------------------------------------------------------------ homepage / explorer
 _method_opts = "".join(f'<option value="{esc(m)}">{esc(m)} ({c:,})</option>' for m, c in METHOD_COUNTS.most_common())
+_search_ld = ('<script type="application/ld+json">' + json.dumps({
+    "@context": "https://schema.org", "@type": "WebSite", "name": "FarWorlds",
+    "url": BASE + "/",
+    "potentialAction": {"@type": "SearchAction",
+                        "target": {"@type": "EntryPoint", "urlTemplate": BASE + "/?q={search_term_string}"},
+                        "query-input": "required name=search_term_string"}}) + '</script>')
 PAGES["index.html"] = page(
-    f"FarWorlds — Explore All {COUNT_FMT} Confirmed Exoplanets",
-    f"Search and filter all {COUNT_FMT} confirmed exoplanets from the NASA Exoplanet Archive — by method, year, distance and size. Compare and save, no sign-up.",
+    f"Exoplanet Explorer — All {COUNT_FMT} Confirmed Planets | FarWorlds",
+    f"Free exoplanet explorer: search all {COUNT_FMT} confirmed exoplanets from the NASA archive by name, method, year, distance and size. Compare, save, no sign-up.",
     "/", f"""
-<section class="hero">
+<section class="hero hero-home">
   <p class="kicker">Free · No sign-up · Real NASA data</p>
   <h1>Every confirmed exoplanet — <span>{COUNT_FMT} worlds, one explorer</span></h1>
-  <p class="lede">The complete NASA Exoplanet Archive ({COUNT_FMT} planets in {SYSTEMS:,} systems,
-  fetched {FETCH_DATE}) with the scientist-grade interface stripped away. Filter by how a planet was
-  found, when, how far away it is and how big it is — results update as you type.</p>
+  <p class="lede">The complete NASA Exoplanet Archive with the scientist-grade interface stripped away.
+  Search by name, or filter by how a planet was found, when, how far away it is and how big it is —
+  results update as you type, and every planet has its own page.</p>
+  <div class="proof">
+    <div class="stat"><span class="num">{COUNT_FMT}</span><span class="lbl">confirmed exoplanets</span></div>
+    <div class="stat"><span class="num">{SYSTEMS:,}</span><span class="lbl">star systems</span></div>
+    <div class="stat"><span class="num">{YEAR_COUNTS[YEAR_MAX]:,}</span><span class="lbl">discovered in {YEAR_MAX}</span></div>
+    <div class="stat"><span class="num">{ly(NEAREST[0]['dist'])} ly</span><span class="lbl">to the closest planet</span></div>
+  </div>
+  <p class="hero-links"><a class="btn" href="#explorer">Search the planets</a>
+  <a class="btn ghost" href="/how-many-exoplanets/">How many exoplanets are there?</a>
+  <a class="btn ghost" href="/random-exoplanet/">Show me a random planet</a></p>
 </section>
 <div data-potd></div>
-<div class="tool" data-explorer>
+<div class="tool" data-explorer id="explorer">
   <form class="tool-form" autocomplete="off" onsubmit="return false">
     <label class="fld fld-big">Search planets or host stars
       <input type="text" data-f-q autocomplete="off" placeholder="e.g. TRAPPIST-1, Kepler, Proxima">
     </label>
+    <div class="preset-row" role="group" aria-label="Quick filters">
+      <button type="button" class="preset" data-preset="nearest">Nearest to Earth</button>
+      <button type="button" class="preset" data-preset="earth-sized">Earth-sized</button>
+      <button type="button" class="preset" data-preset="earth-like">Most Earth-like (estimate)</button>
+      <button type="button" class="preset" data-preset="hot-giants">Hot giants</button>
+      <button type="button" class="preset" data-preset="newest">Newest discoveries</button>
+      <button type="button" class="preset preset-clear" data-preset="clear">Clear all filters</button>
+    </div>
     <div class="filters">
       <label class="fld">Discovery method
         <select data-f-method><option value="">All methods</option>{_method_opts}</select></label>
       <label class="fld">Discovered from <input type="number" data-f-yearMin min="{YEAR_MIN}" max="{YEAR_MAX}" placeholder="{YEAR_MIN}"></label>
       <label class="fld">Discovered to <input type="number" data-f-yearMax min="{YEAR_MIN}" max="{YEAR_MAX}" placeholder="{YEAR_MAX}"></label>
-      <label class="fld">Max distance (pc) <input type="number" data-f-distMax min="0" step="any" placeholder="any"></label>
-      <label class="fld">Min radius (R⊕) <input type="number" data-f-rMin min="0" step="any" placeholder="any"></label>
-      <label class="fld">Max radius (R⊕) <input type="number" data-f-rMax min="0" step="any" placeholder="any"></label>
+      <label class="fld">Max distance (parsecs) <input type="number" data-f-distMax min="0" step="any" placeholder="any"></label>
+      <label class="fld">Min radius (Earth radii) <input type="number" data-f-rMin min="0" step="any" placeholder="any"></label>
+      <label class="fld">Max radius (Earth radii) <input type="number" data-f-rMax min="0" step="any" placeholder="any"></label>
+      <label class="fld">Min temperature (K) <input type="number" data-f-eqtMin min="0" step="any" placeholder="any"></label>
       <label class="fld">Sort by
         <select data-f-sort>
           <option value="n:asc">Name A–Z</option><option value="dist:asc">Nearest first</option>
           <option value="dist:desc">Farthest first</option><option value="r:desc">Largest first</option>
           <option value="r:asc">Smallest first</option><option value="y:desc">Newest first</option>
+          <option value="eqt:desc">Hottest first</option>
           <option value="sim:desc">Most Earth-like (estimate)</option>
         </select></label>
       <label class="fld fld-inline"><input type="checkbox" data-f-measured> Has measured radius &amp; mass</label>
     </div>
     <p class="result-count" data-f-count role="status"></p>
     <div class="cards" data-f-results></div>
+    <p><button type="button" class="btn ghost" data-f-more hidden>Show more planets</button></p>
   </form>
 </div>
 <div class="ad-slot" data-slot="in-content"></div>
 <section>
+  <h2>Tools built on the same archive</h2>
+  <div class="cards">
+    <a class="card" href="/how-many-exoplanets/"><span class="card-title">How Many Exoplanets?</span><span class="card-ex">The full count — by discovery year, method and telescope — computed from the archive itself.</span><span class="card-go">See the count →</span></a>
+    <a class="card" href="/travel-time-calculator/"><span class="card-title">Travel Time Calculator</span><span class="card-ex">How long to reach any of the {COUNT_FMT} planets — at Voyager speed, 10% of light speed, or your own.</span><span class="card-go">Plan the trip →</span></a>
+    <a class="card" href="/size-comparison/"><span class="card-title">Size vs Earth</span><span class="card-ex">Any exoplanet drawn to scale beside Earth, with radius, volume and gravity compared honestly.</span><span class="card-go">Compare sizes →</span></a>
+    <a class="card" href="/random-exoplanet/"><span class="card-title">Random Exoplanet</span><span class="card-ex">One real confirmed planet, picked at random from the full archive. Filter first if you like.</span><span class="card-go">Pick a world →</span></a>
+    <a class="card" href="/compare/"><span class="card-title">Compare Planets</span><span class="card-ex">Up to 3 planets side by side against Earth — radius, mass, distance, temperature, method.</span><span class="card-go">Compare →</span></a>
+    <a class="card" href="/how-exoplanets-are-found/"><span class="card-title">How Exoplanets Are Found</span><span class="card-ex">Every discovery method explained, with the archive's own counts for each.</span><span class="card-go">Learn the methods →</span></a>
+  </div>
+</section>
+<section>
   <h2>Start with a list — every one computed from the data</h2>
   <div class="cards">
-    {''.join(f'<a class="card" href="/lists/{s}/"><span class="card-title">{t}</span><span class="card-ex">{d}</span><span class="card-go">Open the list →</span></a>' for s, t, d, _ in LISTS)}
+    {''.join(f'<a class="card" href="/lists/{s}/"><span class="card-title">{t}</span><span class="card-ex">{d}</span><span class="card-go">Open the list →</span></a>' for s, t, d, _, _c in LISTS)}
     <a class="card" href="/lists/multi-planet-systems/"><span class="card-title">Multi-Planet Systems</span><span class="card-ex">Star systems with the most confirmed planets — TRAPPIST-1 and its rivals, counted from the archive itself.</span><span class="card-go">Open the list →</span></a>
   </div>
 </section>
@@ -324,37 +428,37 @@ PAGES["index.html"] = page(
   </div>
 </section>
 <section><h2>Questions, answered honestly</h2>{faq_html(FAQS)}</section>""",
-    faq_ld(FAQS))
+    faq_ld(FAQS) + _search_ld)
 
 # ------------------------------------------------------------ list pages
 PAGES["lists/index.html"] = page(
-    "Exoplanet Lists — Nearest, Largest, Hottest & More | FarWorlds",
+    "Exoplanet Lists — Closest, Largest, Hottest | FarWorlds",
     "Curated exoplanet lists computed from the NASA Exoplanet Archive: nearest, largest, smallest, hottest, most recent, most Earth-like, multi-planet systems.",
     "/lists/", f"""
 <section class="hero"><p class="kicker">Lists</p><h1>Exoplanet lists, <span>computed — not hand-picked</span></h1>
 <p class="lede">Every list below is generated by the build from the archive data itself. When the archive grows, the lists change.</p></section>
 <section><div class="cards">
-{''.join(f'<a class="card" href="/lists/{s}/"><span class="card-title">{t}</span><span class="card-ex">{d}</span><span class="card-go">Open →</span></a>' for s, t, d, _ in LISTS)}
+{''.join(f'<a class="card" href="/lists/{s}/"><span class="card-title">{t}</span><span class="card-ex">{d}</span><span class="card-go">Open →</span></a>' for s, t, d, _, _c in LISTS)}
 <a class="card" href="/lists/multi-planet-systems/"><span class="card-title">Multi-Planet Systems</span><span class="card-ex">Systems ranked by how many confirmed planets they hold.</span><span class="card-go">Open →</span></a>
 </div></section>""")
 
-for _slug, _title, _desc, _items in LISTS:
-    _cols = LIST_COLS + ([("Similarity estimate", "sim")] if _slug == "most-earth-like" else [])
+for _slug, _title, _desc, _items, _cols in LISTS:
     PAGES[f"lists/{_slug}/index.html"] = page(
         f"{_title} — Top {len(_items)} | FarWorlds",
-        _desc + f" Top {len(_items)} from NASA Exoplanet Archive data.",
+        _desc,
         f"/lists/{_slug}/", f"""
 <section class="hero"><p class="kicker">Lists</p><h1>{_title}</h1>
-<p class="lede">{_desc}</p>
-<p class="small">Computed from the NASA Exoplanet Archive (Planetary Systems Composite Data), fetched {FETCH_DATE}. Membership is decided by the data, not by hand.</p></section>
-<section>{planet_table(_items, _cols)}</section>""")
+<p class="lede">{LIST_INTRO[_slug]}</p>
+<p class="small">Computed from the NASA Exoplanet Archive (Planetary Systems Composite Data), fetched {FETCH_DATE}. Membership is decided by the data, not by hand. <a href="/lists/">All lists</a> · <a href="/">Search all {COUNT_FMT} planets</a></p></section>
+<section>{planet_table(_items, _cols)}</section>""",
+        itemlist_ld(_items, f"/lists/{_slug}/"))
 
 _multi_rows = ""
 for _h, _ps in MULTI:
     _names = ", ".join(planet_link(p) for p in sorted(_ps, key=lambda p: p["n"]))
     _multi_rows += f'<tr><th>{esc(_h)}</th><td>{len(_ps)}</td><td>{_names}</td></tr>'
 PAGES["lists/multi-planet-systems/index.html"] = page(
-    "Multi-Planet Systems — Systems With the Most Confirmed Planets | FarWorlds",
+    "Multi-Planet Systems — Most Planets per Star | FarWorlds",
     f"The star systems with the most confirmed exoplanets, counted from the archive: {len(_systems):,} systems hold {COUNT_FMT} planets, and these hold the most each.",
     "/lists/multi-planet-systems/", f"""
 <section class="hero"><p class="kicker">Lists</p><h1>Multi-planet systems</h1>
@@ -365,42 +469,79 @@ archive data fetched {FETCH_DATE}. Single-planet systems are not listed.</p></se
 
 # ------------------------------------------------------------ compare + saved
 PAGES["compare/index.html"] = page(
-    "Compare Exoplanets Side by Side | FarWorlds",
-    "Compare up to 3 exoplanets side by side — radius, mass, distance, temperature, discovery method — every figure straight from the NASA Exoplanet Archive.",
+    "Compare Exoplanets vs Earth, Side by Side | FarWorlds",
+    "Compare up to 3 exoplanets side by side against Earth — radius, mass, distance, temperature and discovery method, straight from the NASA Exoplanet Archive.",
     "/compare/", f"""
-<section class="hero"><p class="kicker">Compare</p><h1>Compare up to 3 planets, <span>side by side</span></h1>
-<p class="lede">Pick planets from the full archive list and see their measured figures in one table.
-Anything the archive has not measured shows as \u201cnot measured\u201d — on every planet, equally.</p></section>
+<section class="hero"><p class="kicker">Compare</p><h1>Compare exoplanets <span>vs Earth</span></h1>
+<p class="lede">Type any planet name from the full archive, add up to 3, and see their measured figures
+in one table with Earth as the reference column. Anything the archive has not measured shows as
+\u201cnot measured\u201d — on every planet, equally.</p></section>
 <div data-compare>
-  <div class="filters"><label class="fld">Add a planet
-    <select data-cmp-select></select></label>
+  <div class="filters"><label class="fld">Add a planet — type to search all {COUNT_FMT}
+    <input type="text" data-cmp-input list="cmp-planets" autocomplete="off" placeholder="e.g. TRAPPIST-1 e">
+    <datalist id="cmp-planets"></datalist></label>
     <p><button class="btn" type="button" data-cmp-add>Add to comparison</button></p></div>
   <p class="small" data-cmp-note role="status"></p>
   <div data-cmp-table></div>
 </div>
-<div class="ad-slot" data-slot="in-content"></div>""")
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>Good comparisons to start with</h2>
+<p><a href="/compare/?add=trappist-1-e">TRAPPIST-1 e vs Earth</a> ·
+<a href="/compare/?add=proxima-cen-b">Proxima Cen b vs Earth</a> ·
+<a href="/compare/?add=kepler-442-b">Kepler-442 b vs Earth</a> ·
+<a href="/size-comparison/">Or see any planet drawn to scale beside Earth</a></p></section>""")
 
 PAGES["saved/index.html"] = page(
-    "Your Saved Planets | FarWorlds",
-    "The exoplanets you saved in this browser, kept in local storage — no account, nothing uploaded.",
+    "Your Saved Exoplanets | FarWorlds",
+    "The exoplanets you saved in this browser, kept in local storage — no account, nothing uploaded. Export your collection as a CSV file any time.",
     "/saved/", """
 <section class="hero"><p class="kicker">Saved Collection</p><h1>Your saved planets</h1>
 <p class="lede">Planets you starred in the explorer wait for you here. The collection is stored only
 in this browser (localStorage): clear this site's data and it is gone, and it does not follow you to
-another device. We say so up front.</p></section>
+another device. We say so up front — and you can download it as a CSV to keep.</p>
+<p><button type="button" class="btn" data-saved-export>Download saved planets (CSV)</button>
+<span class="small" data-saved-note role="status"></span></p></section>
 <div class="cards" data-saved-list></div>""")
 
 # ------------------------------------------------------------ planet detail pages
+_RANKS = {}
+for _slug, _t, _d, _items, _c in LISTS:
+    for _i, _q in enumerate(_items, 1):
+        _RANKS.setdefault(_q["slug"], []).append((_i, _t, _slug))
 for _p in DETAIL:
     _sim = similarity(_p)
     _sim_html = (f"<tr><th>Earth-similarity estimate</th><td>{round(_sim, 2)} "
                  f"<span class='small'>({SIM_LABEL})</span></td></tr>") if _sim is not None else \
                 "<tr><th>Earth-similarity estimate</th><td>not measured (needs both radius and equilibrium temperature)</td></tr>"
-    _siblings = sorted((q for q in PLANETS if q["h"] == _p["h"] and q["slug"] != _p["slug"]), key=lambda q: q["n"])
+    _siblings = sorted((q for q in _systems[_p["h"]] if q["slug"] != _p["slug"]), key=lambda q: q["n"])
     _sib_html = ""
     if _siblings:
         _sib_html = ("<section><h2>Other planets around " + esc(_p["h"]) + "</h2><p>" +
                      ", ".join(planet_link(q) for q in _siblings) + "</p></section>")
+    _badges = "".join(f'<a class="rank-badge" href="/lists/{sl}/">#{i} — {esc(t)}</a>'
+                      for i, t, sl in _RANKS.get(_p["slug"], []))
+    _badge_html = f'<p class="rank-badges">{_badges}</p>' if _badges else ""
+    # Honest derived context: unit conversions and arithmetic on archive
+    # values only, each labelled as such — never new "measurements".
+    _ctx = []
+    if _p["r"] is not None:
+        _ctx.append(f"Its radius is {fmt(_p['r'])}× Earth's (about {round(_p['r'] * 6371):,} km, "
+                    "using Earth's mean radius of 6,371 km).")
+    if _p["dist"] is not None:
+        _ctx.append(f"It sits about {fmt(ly(_p['dist']))} light-years away, so its light takes "
+                    f"{fmt(ly(_p['dist']))} years to reach us; even at 10% of light speed the cruise "
+                    f"alone would take about {ly(_p['dist']) / 0.1:,.0f} years.")
+    if _p["per"] is not None and _p["per"] >= 730:
+        _ctx.append(f"One orbit takes about {_p['per'] / 365.25:,.1f} Earth years.")
+    elif _p["per"] is not None and _p["per"] < 1:
+        _ctx.append(f"One orbit takes only about {_p['per'] * 24:.1f} hours.")
+    _ctx_html = ("<section><h2>" + esc(_p["n"]) + " in plain terms</h2><p>" + " ".join(_ctx) + "</p></section>") if _ctx else ""
+    _grav = (f"{_p['mass'] / _p['r'] ** 2:.2f}× Earth's <span class='small'>(derived from the archive mass and radius: g = M/R²)</span>"
+             if _p["mass"] is not None and _p["r"] else "not measured (needs both mass and radius)")
+    _eqtc = "" if _p["eqt"] is None else f" (≈ {round(_p['eqt'] - 273.15)} °C)"
+    _travel = ("not measured (no archive distance)" if _p["dist"] is None else
+               f"about {ly(_p['dist']) / 0.1:,.0f} years at 10% of light speed, cruise only — "
+               f'<a href="/travel-time-calculator/?planet={esc(_p["slug"])}">try other speeds</a>')
     PAGES[f"planet/{_p['slug']}/index.html"] = page(
         f"{esc(_p['n'])} — Exoplanet Facts | FarWorlds",
         f"{esc(_p['n'])}: radius {fmt(_p['r'], ' Earth radii')}, distance {fmt(_p['dist'], ' pc')}, discovered {fmt(_p['y'])}"
@@ -409,8 +550,11 @@ for _p in DETAIL:
 <section class="hero"><p class="kicker">Exoplanet</p><h1>{esc(_p['n'])}</h1>
 <p class="lede">A confirmed exoplanet orbiting {esc(_p['h'])}. Every figure below is the archive's
 own value; anything not measured is labelled exactly that.</p>
+{_badge_html}
 <p><button type="button" class="save-btn" data-save="{esc(_p['slug'])}" aria-pressed="false">☆ Save</button>
-<a class="cmp-add" href="/compare/?add={esc(_p['slug'])}">Compare this planet</a></p></section>
+<a class="cmp-add" href="/compare/?add={esc(_p['slug'])}">Compare vs Earth</a>
+<a class="cmp-add" href="/size-comparison/?planet={esc(_p['slug'])}">Size vs Earth</a>
+<a class="cmp-add" href="/travel-time-calculator/?planet={esc(_p['slug'])}">Travel time</a></p></section>
 <section><table class="data"><tbody>
 <tr><th>Host star</th><td>{esc(_p['h'])}</td></tr>
 <tr><th>Star spectral type</th><td>{esc(fmt(_p['sp']))}</td></tr>
@@ -418,16 +562,230 @@ own value; anything not measured is labelled exactly that.</p>
 <tr><th>Distance from Earth</th><td>{fmt(_p['dist'], ' parsecs')}{'' if _p['dist'] is None else f" (≈ {fmt(ly(_p['dist']))} light-years)"}</td></tr>
 <tr><th>Radius</th><td>{fmt(_p['r'], ' Earth radii (R⊕)')}</td></tr>
 <tr><th>Mass</th><td>{fmt(_p['mass'], ' Earth masses (M⊕)')}</td></tr>
+<tr><th>Surface gravity</th><td>{_grav}</td></tr>
 <tr><th>Orbital period</th><td>{fmt(_p['per'], ' days')}</td></tr>
-<tr><th>Equilibrium temperature</th><td>{fmt(_p['eqt'], ' K')}</td></tr>
+<tr><th>Equilibrium temperature</th><td>{fmt(_p['eqt'], ' K')}{_eqtc}</td></tr>
 {_sim_html}
+<tr><th>Travel time</th><td>{_travel}</td></tr>
 <tr><th>Discovered</th><td>{fmt(_p['y'])}</td></tr>
 <tr><th>Discovery method</th><td>{esc(fmt(_p['m']))}</td></tr>
 <tr><th>Discovery facility</th><td>{esc(fmt(_p['fac']))}</td></tr>
 </tbody></table>
 <p class="small">Source: NASA Exoplanet Archive, Planetary Systems Composite Data, fetched {FETCH_DATE}.
 See <a href="/data-sources/">Data Sources</a>.</p></section>
+{_ctx_html}
 {_sib_html}""")
+
+# ------------------------------------------------------------ how many exoplanets (query page, 11 Dec 2026)
+_year_max_count = max(c for _, c, _ in YEAR_RUNNING)
+_year_bars = "".join(
+    f'<div class="year-bar" title="{y}: {c:,} planets, running total {r:,}">'
+    f'<span class="year-bar-fill" style="height:{max(1, round(c / _year_max_count * 100))}%"></span>'
+    f'<span class="year-bar-lbl">{str(y)[2:]}</span></div>'
+    for y, c, r in YEAR_RUNNING)
+_year_rows = "".join(f"<tr><td>{y}</td><td>{c:,}</td><td>{r:,}</td></tr>"
+                     for y, c, r in reversed(YEAR_RUNNING))
+_fac_rows = "".join(f"<tr><th>{esc(f)}</th><td>{c:,}</td><td>{c / COUNT * 100:.1f}%</td></tr>"
+                    for f, c in FACILITY_COUNTS.most_common(10))
+_meth_rows_hm = "".join(f"<tr><th>{esc(m)}</th><td>{c:,}</td><td>{c / COUNT * 100:.1f}%</td></tr>"
+                        for m, c in METHOD_COUNTS.most_common())
+_best_year = max(YEAR_COUNTS.items(), key=lambda kv: kv[1])
+_hm_faqs = [
+    ("How many exoplanets have been discovered?",
+     f"{COUNT_FMT} confirmed exoplanets are in the NASA Exoplanet Archive snapshot FarWorlds uses "
+     f"(fetched {FETCH_DATE}), orbiting in {SYSTEMS:,} star systems. {MULTI_SYSTEMS:,} of those systems "
+     "hold more than one known planet."),
+    ("How many exoplanets are discovered each year?",
+     f"Recent years added a few hundred each: {YEAR_COUNTS[YEAR_MAX]:,} carry a {YEAR_MAX} discovery year. "
+     f"The biggest year on record is {_best_year[0]} with {_best_year[1]:,}, when Kepler confirmed planets "
+     "in huge batches — the tall years are publication batches, not years the sky changed."),
+    ("What was the first exoplanet discovered?",
+     "The first confirmed exoplanets were two planets around the pulsar PSR B1257+12, announced in 1992. "
+     "The first around a Sun-like star was 51 Pegasi b in 1995, found by the radial-velocity method."),
+    ("Are there more exoplanets still to find?",
+     "Almost certainly very many — this count is only confirmed planets. Thousands of candidates are "
+     "still awaiting confirmation, and most planets in the galaxy have never been observed at all. "
+     "FarWorlds counts confirmed planets only, exactly as the archive lists them."),
+]
+_dataset_ld = ('<script type="application/ld+json">' + json.dumps({
+    "@context": "https://schema.org", "@type": "Dataset",
+    "name": "FarWorlds exoplanet dataset (NASA Exoplanet Archive snapshot)",
+    "description": f"All {COUNT_FMT} confirmed exoplanets from the NASA Exoplanet Archive Planetary Systems Composite Data, fetched {FETCH_DATE}.",
+    "url": BASE + "/how-many-exoplanets/",
+    "creator": {"@type": "Organization", "name": "NASA Exoplanet Archive / Caltech-IPAC"},
+    "license": "https://exoplanetarchive.ipac.caltech.edu/"}) + '</script>')
+PAGES["how-many-exoplanets/index.html"] = page(
+    f"How Many Exoplanets Have Been Discovered? {COUNT_FMT} | FarWorlds",
+    f"There are {COUNT_FMT} confirmed exoplanets in {SYSTEMS:,} star systems (NASA archive, {FETCH_DATE}). Count by year, method and telescope, computed from the data.",
+    "/how-many-exoplanets/", f"""
+<section class="hero"><p class="kicker">The count</p>
+<h1>How many exoplanets have been discovered? <span>{COUNT_FMT}</span></h1>
+<p class="lede">The NASA Exoplanet Archive lists <strong>{COUNT_FMT} confirmed exoplanets</strong> in
+<strong>{SYSTEMS:,} star systems</strong> — the snapshot FarWorlds fetched on {FETCH_DATE}.
+{MULTI_SYSTEMS:,} systems hold more than one known planet, and {YEAR_COUNTS[YEAR_MAX]:,} planets carry a
+{YEAR_MAX} discovery year. Every number below is computed from that same archive data, not copied from an article.</p>
+<div class="proof">
+  <div class="stat"><span class="num">{COUNT_FMT}</span><span class="lbl">confirmed exoplanets</span></div>
+  <div class="stat"><span class="num">{SYSTEMS:,}</span><span class="lbl">star systems</span></div>
+  <div class="stat"><span class="num">{MULTI_SYSTEMS:,}</span><span class="lbl">multi-planet systems</span></div>
+  <div class="stat"><span class="num">{YEAR_MIN}</span><span class="lbl">first discovery year</span></div>
+</div>
+<p class="hero-links"><a class="btn" href="/">Search all {COUNT_FMT} planets</a>
+<a class="btn ghost" href="/lists/most-recent/">Newest discoveries</a></p></section>
+<section><h2>Exoplanets discovered each year</h2>
+<p>The two giant spikes are Kepler batch confirmations: {YEAR_COUNTS[2014]:,} planets credited to 2014 and
+{YEAR_COUNTS[2016]:,} to 2016. A planet is counted in the year its discovery was published, so recent
+years can still rise as late confirmations are added.</p>
+<div class="year-chart" role="img" aria-label="Bar chart of exoplanets discovered per year from {YEAR_MIN} to {YEAR_MAX}; the tallest bar is {_best_year[0]} with {_best_year[1]:,} planets">{_year_bars}</div>
+<div class="tbl-wrap"><table class="data"><thead><tr><th>Discovery year</th><th>Planets</th><th>Running total</th></tr></thead>
+<tbody>{_year_rows}</tbody></table></div></section>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>How they were found</h2>
+<p>Most exoplanets are never seen directly — they are inferred from what they do to their star.
+<a href="/how-exoplanets-are-found/">Every method explained</a>.</p>
+<div class="tbl-wrap"><table class="data"><thead><tr><th>Discovery method</th><th>Planets</th><th>Share</th></tr></thead>
+<tbody>{_meth_rows_hm}</tbody></table></div></section>
+<section><h2>Which telescopes found the most?</h2>
+<div class="tbl-wrap"><table class="data"><thead><tr><th>Discovery facility</th><th>Planets</th><th>Share</th></tr></thead>
+<tbody>{_fac_rows}</tbody></table></div>
+<p class="small">Facility is the archive's own discovery-facility field; follow-up work by other
+observatories is not counted here.</p></section>
+<section><h2>Questions about the count</h2>{faq_html(_hm_faqs)}</section>""",
+    faq_ld(_hm_faqs) + _dataset_ld)
+
+# ------------------------------------------------------------ travel time calculator (11 Dec 2026)
+_prox = BY_SLUG["proxima-cen-b"]
+_prox_ly = ly(_prox["dist"])
+_nearest10 = [p for p in NEAREST if p["dist"] is not None][:10]
+_travel_rows = "".join(
+    f"<tr><td>{planet_link(p)}</td><td>{fmt(ly(p['dist']))}</td>"
+    f"<td>{ly(p['dist']) / 0.1:,.0f} years</td>"
+    f"<td>{ly(p['dist']) * 299792.458 / 17:,.0f} years</td></tr>" for p in _nearest10)
+_travel_faqs = [
+    ("How long would it take to travel to the nearest exoplanet?",
+     f"The nearest exoplanets, Proxima Cen b and d, are about {_prox_ly} light-years away. Light takes "
+     f"{_prox_ly} years; at 10% of light speed the cruise alone takes about {_prox_ly / 0.1:.0f} years, "
+     "and at Voyager 1's speed (about 17 km/s) roughly 75,000 years."),
+    ("How is the travel time calculated?",
+     "Earth-frame cruise time is distance in light-years divided by speed as a fraction of light speed. "
+     "Ship-frame time divides that by the Lorentz factor gamma = 1/sqrt(1 - v²/c²), because a fast "
+     "traveller's clock runs slow. Acceleration, braking and fuel are not included — this is the "
+     "constant-speed cruise only, and it says so wherever the number appears."),
+    ("Can we travel at 10% of the speed of light?",
+     "Not today. The fastest human-made objects move at well under 0.1% of light speed. Speeds like 10% "
+     "of c are shown because they are the scale at which interstellar trips fit inside a human lifetime, "
+     "not because a ship exists that can do it."),
+]
+PAGES["travel-time-calculator/index.html"] = page(
+    "Exoplanet Travel Time Calculator | FarWorlds",
+    f"How long to travel to any of the {COUNT_FMT} confirmed exoplanets? Pick a planet and a speed — Voyager, 1% or 10% of light speed — and get Earth and ship time.",
+    "/travel-time-calculator/", f"""
+<section class="hero"><p class="kicker">Travel time calculator</p>
+<h1>How long would it take to <span>reach an exoplanet?</span></h1>
+<p class="lede">Pick any of the {COUNT_FMT} confirmed planets and a cruise speed. The nearest,
+Proxima Cen b, is about {_prox_ly} light-years away: roughly {_prox_ly / 0.1:.0f} years at 10% of light
+speed, and about 75,000 years at Voyager 1's speed. Distances are the archive's own.</p></section>
+<div class="tool" data-travel>
+  <div class="filters">
+    <label class="fld">Destination planet — type to search
+      <input type="text" data-t-planet list="travel-planets" autocomplete="off" value="{esc(_prox['n'])}">
+      <datalist id="travel-planets"></datalist></label>
+    <label class="fld">Or distance (light-years)
+      <input type="number" data-t-dist min="0" step="any" value="{_prox_ly}"></label>
+    <label class="fld">Cruise speed (% of light speed)
+      <input type="number" data-t-speed min="0" max="99.9" step="any" value="10"></label>
+  </div>
+  <div class="preset-row" role="group" aria-label="Speed presets">
+    <button type="button" class="preset" data-t-preset="voyager">Voyager 1 · ~17 km/s</button>
+    <button type="button" class="preset" data-t-preset="parker">Parker Solar Probe · ~192 km/s</button>
+    <button type="button" class="preset" data-t-preset="1">1% of light speed</button>
+    <button type="button" class="preset" data-t-preset="10">10% of light speed</button>
+    <button type="button" class="preset" data-t-preset="50">50% of light speed</button>
+  </div>
+  <div class="calc-result" data-t-result role="status"></div>
+  <p class="small">Constant-speed cruise only: acceleration, braking, fuel and shielding are not
+  included. Ship time uses special relativity (time dilation); at everyday speeds it matches Earth time.</p>
+</div>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>The 10 nearest exoplanets — travel times</h2>
+<div class="tbl-wrap"><table class="data"><thead><tr><th>Planet</th><th>Distance (light-years)</th>
+<th>At 10% of light speed</th><th>At Voyager 1 speed (~17 km/s)</th></tr></thead>
+<tbody>{_travel_rows}</tbody></table></div>
+<p class="small">Cruise time only, computed from the archive distance (1 parsec = 3.26156 light-years).</p></section>
+<section><h2>Questions</h2>{faq_html(_travel_faqs)}</section>""",
+    faq_ld(_travel_faqs))
+
+# ------------------------------------------------------------ random exoplanet (11 Dec 2026)
+_within50 = sum(1 for p in PLANETS if p["dist"] is not None and ly(p["dist"]) <= 50)
+_earth_sized = sum(1 for p in PLANETS if p["r"] is not None and 0.8 <= p["r"] <= 1.5)
+_sim08 = sum(1 for p in PLANETS if (similarity(p) or 0) >= 0.8)
+PAGES["random-exoplanet/index.html"] = page(
+    "Random Exoplanet Generator | FarWorlds",
+    f"Pick a random confirmed exoplanet from all {COUNT_FMT} in the NASA archive. Filter by distance, Earth size or similarity first — every result is a real planet.",
+    "/random-exoplanet/", f"""
+<section class="hero"><p class="kicker">Random exoplanet</p>
+<h1>A random exoplanet, <span>picked from the real archive</span></h1>
+<p class="lede">Every pick is a real confirmed planet drawn evenly from the full NASA Exoplanet Archive
+snapshot ({COUNT_FMT} worlds, fetched {FETCH_DATE}) — or from a filtered pool if you tick a box.
+No invented planets, ever.</p></section>
+<div class="tool" data-random>
+  <div class="preset-row">
+    <label class="fld fld-inline"><input type="checkbox" data-r-near> Within 50 light-years ({_within50:,} planets)</label>
+    <label class="fld fld-inline"><input type="checkbox" data-r-earth> Earth-sized, 0.8–1.5 Earth radii ({_earth_sized:,})</label>
+    <label class="fld fld-inline"><input type="checkbox" data-r-sim> Earth-similarity estimate ≥ 0.8 ({_sim08:,})</label>
+    <label class="fld fld-inline"><input type="checkbox" data-r-recent> Discovered {YEAR_MAX - 5} or later</label>
+  </div>
+  <p><button type="button" class="btn" data-r-pick>Pick another random planet</button>
+  <span class="small" data-r-pool role="status"></span></p>
+  <div data-r-result></div>
+</div>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>How the pick works</h2>
+<p>The planet is chosen uniformly at random in your browser from the pool you selected — the pool size
+is shown next to the button before you pick, so the odds are never a mystery. The Earth-similarity
+filter uses our labelled estimate (radius and equilibrium temperature only; {SIM_LABEL}).
+Prefer a guided tour? Start with the <a href="/lists/nearest/">closest exoplanets</a> or the
+<a href="/lists/most-earth-like/">most Earth-like list</a>.</p></section>""")
+
+# ------------------------------------------------------------ size comparison vs Earth (11 Dec 2026)
+_trap_e = BY_SLUG["trappist-1-e"]
+_size_faqs = [
+    ("How big is an exoplanet compared to Earth?",
+     "Exoplanet sizes here are the archive's radius in Earth radii (Earth = 1). TRAPPIST-1 e, for "
+     f"example, is {_trap_e['r']} Earth radii — slightly smaller than Earth — while the largest measured "
+     f"planet, {_large1['n']}, is {fmt(_large1['r'])} Earth radii across in radius alone."),
+    ("How are volume and gravity worked out?",
+     "Volume scales with radius cubed, so a planet twice Earth's radius has eight times the volume. "
+     "Surface gravity relative to Earth is mass divided by radius squared (g = M/R²), computed only "
+     "when the archive has measured both mass and radius — otherwise it is shown as not measured."),
+]
+PAGES["size-comparison/index.html"] = page(
+    "Exoplanet Size Comparison vs Earth | FarWorlds",
+    f"Compare any of the {COUNT_FMT} confirmed exoplanets with Earth, drawn to scale: radius in km, volume, mass and surface gravity from NASA archive data.",
+    "/size-comparison/", f"""
+<section class="hero"><p class="kicker">Size comparison</p>
+<h1>Exoplanet size <span>vs Earth, to scale</span></h1>
+<p class="lede">Pick any confirmed planet and see it drawn beside Earth at true relative size, with the
+archive's radius, mass and a derived surface gravity. Earth is 1 Earth radius (6,371 km) by definition;
+everything else is the archive's measurement or labelled arithmetic on it.</p></section>
+<div class="tool" data-size>
+  <div class="filters"><label class="fld">Planet — type to search all {COUNT_FMT}
+    <input type="text" data-s-planet list="size-planets" autocomplete="off" value="{esc(_trap_e['n'])}">
+    <datalist id="size-planets"></datalist></label></div>
+  <div class="preset-row" role="group" aria-label="Famous planets">
+    <button type="button" class="preset" data-s-preset="trappist-1-e">TRAPPIST-1 e</button>
+    <button type="button" class="preset" data-s-preset="proxima-cen-b">Proxima Cen b</button>
+    <button type="button" class="preset" data-s-preset="kepler-442-b">Kepler-442 b</button>
+    <button type="button" class="preset" data-s-preset="51-peg-b">51 Peg b (hot Jupiter)</button>
+    <button type="button" class="preset" data-s-preset="kelt-9-b">KELT-9 b (hottest-class giant)</button>
+  </div>
+  <div data-s-result role="status"></div>
+</div>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>Questions</h2>{faq_html(_size_faqs)}
+<p>Want the extremes? See the <a href="/lists/largest/">largest exoplanets</a> and
+<a href="/lists/smallest/">smallest exoplanets</a>, or <a href="/compare/">compare up to 3 planets against Earth</a>.</p></section>""",
+    faq_ld(_size_faqs))
 
 # ------------------------------------------------------------ static SEO pages
 _method_rows = "".join(
@@ -446,10 +804,12 @@ METHOD_BLURBS = {
     "Disk Kinematics": "Wobbles and gaps in the gas disk around a young star betray a forming planet inside it.",
     "Pulsation Timing Variations": "A star's own pulsations act as a clock that an orbiting planet can shift.",
 }
-_blurb_html = "".join(f"<h3>{esc(m)} — {c:,} planets</h3><p>{METHOD_BLURBS.get(m, '')}</p>"
+import urllib.parse as _up
+_blurb_html = "".join(f"<h3>{esc(m)} — {c:,} planets</h3><p>{METHOD_BLURBS.get(m, '')} "
+                      f'<a href="/?method={_up.quote(m)}">Browse the {c:,} {esc(m)} planets in the explorer →</a></p>'
                       for m, c in METHOD_COUNTS.most_common())
 PAGES["how-exoplanets-are-found/index.html"] = page(
-    "How Exoplanets Are Found — Every Discovery Method, Counted | FarWorlds",
+    "How Exoplanets Are Found — All Methods | FarWorlds",
     f"How exoplanets are discovered, with the archive's own counts: of {COUNT_FMT} confirmed planets, "
     f"{METHOD_COUNTS.most_common(1)[0][1]:,} were found by transit alone. Every method explained plainly.",
     "/how-exoplanets-are-found/", f"""
@@ -506,7 +866,7 @@ come back to a new planet of the day.</p>
 </section>""")
 
 PAGES["faq/index.html"] = page(
-    "FAQ — FarWorlds",
+    "Exoplanet FAQ — FarWorlds",
     "FarWorlds questions answered: where the data comes from, what \u201cnot measured\u201d means, what the Earth-similarity estimate is — astronomy, not astrology.",
     "/faq/", f"""
 <section class="hero"><h1>Frequently asked questions</h1></section>
@@ -522,9 +882,7 @@ PAGES["privacy/index.html"] = page(
 data file, and your searches, filters, comparisons and saved collection are handled on your own
 device — they are never sent to a server, logged, or shared. Your saved planets are stored only in
 your browser's local storage and are deleted if you clear this site's data. There is no account and
-we ask for no personal details. Advertising slots on this site are reserved for Adsterra; while the
-ad setup is being completed the slots may appear empty, and once ads are active, ad partners may use
-cookies to show and measure ads.</p>
+we ask for no personal details. Advertising on this site is served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>""")
 
 PAGES["404.html"] = head("Page not found — FarWorlds", "That page is not here.", "/404.html", noindex=True) + """

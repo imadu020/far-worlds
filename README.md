@@ -3,7 +3,10 @@
 Free exoplanet explorer over the **complete NASA Exoplanet Archive**: search
 and filter every confirmed exoplanet, open planet detail pages, use curated
 lists computed from the data itself, compare up to 3 planets side by side,
-keep a saved collection, and get a deterministic planet of the day.
+keep a saved collection (with CSV export), get a deterministic planet of the day,
+check how many exoplanets exist by year/method/telescope, calculate travel
+time to any planet, draw any planet to scale beside Earth, and pick a random
+real exoplanet (11 Dec 2026 enhancement + SEO pass — see SEO_11DEC.md).
 
 - Colour: **#00E5FF** (hard cyan) on pure white — FarWorlds' own fleet colour.
 - **This is an astronomy site** (real planets, real measurements) — not astrology.
@@ -29,7 +32,7 @@ keep a saved collection, and get a deterministic planet of the day.
 
 ## Pages & detail pages
 
-- Build: `python3 build.py` → **6,493 pages** (incl. 404) + sitemap.xml + robots.txt.
+- Build: `python3 build.py` → **6,497 pages** (incl. 404) + sitemap.xml (6,496 URLs) + robots.txt.
 - **Detail pages: every planet has one.** Until 8 Dec 2026 a cap generated
   pages only for the 1,500 most complete records while the explorer linked to
   all 6,476 — the Largest top-5 and the planet of the day 404'd. The deep
@@ -44,7 +47,7 @@ keep a saved collection, and get a deterministic planet of the day.
 - `assets/js/explorer.js` — filter/sort/similarity/planet-of-the-day/saved
   logic (pure core exported for Node) + browser UI. All searching, comparing
   and saving runs in the visitor's browser.
-- Verify: `node tests/explorer.test.mjs` — **36/36 checks pass** (dataset
+- Verify: `node tests/explorer.test.mjs` — **57/57 checks pass** (dataset
   integrity: baked count = fetched CSV count, no NaN/undefined names; filter
   logic on a fixture; similarity 0–1 bounded, Proxima Cen b = 0.86 and
   TRAPPIST-1 e = 0.94 rank sensibly; planet-of-the-day deterministic;
@@ -55,9 +58,10 @@ keep a saved collection, and get a deterministic planet of the day.
 
 Fleet Adsterra slot pattern (page-top 728×90, in-content 300×250, page-bottom
 300×250 + Native). Wired 11 Dec 2026 to Adsterra website 6270517 — see
-`ADS_WIRE_11DEC.md`. The Smartlink placement stays unwired: the site has no
-genuine download/export, so `ADS_CONFIG.smartlink` is empty and
-`noteGenuineDownload()` is inert. **No popunder, no social bar — ever.**
+`ADS_WIRE_11DEC.md`. The Smartlink placement stays unwired: `ADS_CONFIG.smartlink`
+is empty and `noteGenuineDownload()` is inert. (A genuine CSV export of the
+saved collection was added 11 Dec 2026, but the Smartlink URL itself is not in
+this repo — only placement 32792763 — so nothing was invented or wired.) **No popunder, no social bar — ever.**
 
 - Assumed production URL: https://far-worlds.pages.dev (confirm at Pages
   creation; if the project name differs, update `BASE` in build.py and rebuild).

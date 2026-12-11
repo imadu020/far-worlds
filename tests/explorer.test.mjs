@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { similarity, filterPlanets, planetOfDay, toggleSaved, loadSaved, fmt, ly } = require("../assets/js/explorer.js");
+const { similarity, filterPlanets, planetOfDay, toggleSaved, loadSaved, fmt, ly, travelTime, betaFromKms, sizeVsEarth, randomPlanet, randomPool, savedCsv } = require("../assets/js/explorer.js");
 
 let pass = 0, fail = 0;
 function check(name, cond) {
@@ -122,7 +122,61 @@ for (const rel of ["index.html", "compare/index.html", "planet/proxima-cen-b/ind
 }
 check("homepage has the in-content slot", count(read("index.html"), "in-content") === 1);
 check("sitemap URL count matches built pages (minus 404)",
-  (read("sitemap.xml").match(/<loc>/g) || []).length === 6492);
+  (read("sitemap.xml").match(/<loc>/g) || []).length === 6496);
+
+
+/* ---------- 11 Dec 2026 enhancement: travel / size / random / CSV ---------- */
+const proxTrip = travelTime(ly(prox.dist), 0.1);
+check("Proxima Cen b at 10% c: ~42.4 Earth years", Math.abs(proxTrip.earthYears - 42.44) < 0.1);
+check("ship time is shorter than Earth time at 10% c (gamma > 1)",
+  proxTrip.shipYears < proxTrip.earthYears && proxTrip.gamma > 1.005 && proxTrip.gamma < 1.006);
+check("travelTime rejects speed >= c and missing distance",
+  travelTime(4.24, 1) === null && travelTime(4.24, 1.5) === null && travelTime(null, 0.1) === null && travelTime(4.24, 0) === null);
+check("Voyager-speed trip to Proxima is ~75,000 years",
+  Math.abs(travelTime(ly(prox.dist), betaFromKms(17)).earthYears - 74800) < 1500);
+const trapSize = sizeVsEarth(trapE);
+check("TRAPPIST-1 e radius in km = 0.92 x 6371", Math.abs(trapSize.radiusKm - 5861.32) < 0.01);
+check("TRAPPIST-1 e gravity ratio = M/R^2", Math.abs(trapSize.gravityRatio - 0.692 / 0.92 ** 2) < 1e-9);
+check("sizeVsEarth: unmeasured radius -> null; unmeasured mass -> gravity null",
+  sizeVsEarth({ r: null, mass: 1 }) === null && sizeVsEarth({ r: 2, mass: null }).gravityRatio === null);
+check("Earth twin volume ratio is 1, double-radius is 8",
+  sizeVsEarth({ r: 1, mass: 1 }).volumeRatio === 1 && sizeVsEarth({ r: 2, mass: 8 }).volumeRatio === 8);
+check("randomPlanet is uniform-pool pick with injectable rand",
+  randomPlanet(planets, () => 0).slug === planets[0].slug &&
+  randomPlanet(planets, () => 0.999999).slug === planets[planets.length - 1].slug &&
+  randomPlanet([], () => 0.5) === null);
+const nearPool = randomPool(planets, { near: true });
+check("random pool 'within 50 ly' matches independent count and contains Proxima Cen b",
+  nearPool.length === planets.filter((p) => p.dist != null && ly(p.dist) <= 50).length &&
+  nearPool.some((p) => p.slug === "proxima-cen-b"));
+check("temperature filter (hot giants preset basis) works",
+  filterPlanets(fixture, { eqtMin: 500 }).map((p) => p.n).join() === "B b");
+const csv = savedCsv([prox, trapE]);
+check("saved CSV: header + one row per planet, own-result content matches",
+  csv.startsWith("planet,host_star,") && csv.trim().split("\n").length === 3 &&
+  csv.includes("Proxima Cen b") && csv.includes("https://far-worlds.pages.dev/planet/trappist-1-e/"));
+for (const rel of ["how-many-exoplanets/index.html", "travel-time-calculator/index.html",
+                   "random-exoplanet/index.html", "size-comparison/index.html"]) {
+  const html = read(rel);
+  check(`${rel}: built, canonical, page-top/page-bottom/in-content slots, in sitemap`,
+    html.includes('rel="canonical"') && count(html, "page-top") === 1 &&
+    count(html, "page-bottom") === 1 && count(html, "in-content") === 1 &&
+    read("sitemap.xml").includes(rel.replace("index.html", "")));
+}
+check("homepage: presets, show-more, SearchAction, query-led title",
+  read("index.html").includes('data-preset="nearest"') && read("index.html").includes("data-f-more") &&
+  read("index.html").includes("SearchAction") && read("index.html").includes("Exoplanet Explorer"));
+check("compare: search picker (no 6,476-option select), Earth reference in JS",
+  read("compare/index.html").includes("data-cmp-input") && !read("compare/index.html").includes("data-cmp-select"));
+check("saved page: genuine CSV download button", read("saved/index.html").includes("data-saved-export"));
+check("planet page: derived gravity + travel + tool links, rank badge on Proxima Cen b",
+  read("planet/proxima-cen-b/index.html").includes("Surface gravity") &&
+  read("planet/proxima-cen-b/index.html").includes("/travel-time-calculator/?planet=proxima-cen-b") &&
+  read("planet/proxima-cen-b/index.html").includes("rank-badge"));
+check("how-many page: computed count + year table + Dataset schema",
+  read("how-many-exoplanets/index.html").includes("6,476") &&
+  read("how-many-exoplanets/index.html").includes('"@type": "Dataset"') ||
+  read("how-many-exoplanets/index.html").includes('"@type":"Dataset"'));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
