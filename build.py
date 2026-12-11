@@ -110,13 +110,14 @@ def head(title, desc, path, ld_extra="", noindex=False):
 {ld_extra}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="/"><span class="logo-mark"><img src="/assets/img/logo.svg" alt="" width="38" height="38"></span>Far<span>Worlds</span></a>
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
@@ -184,8 +185,9 @@ def faq_ld(faqs):
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-def faq_html(faqs):
-    return "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
+def faq_html(faqs, level=3):
+    cls = ' class="faq-q"' if level == 2 else ""
+    return "".join(f"<h{level}{cls}>{q}</h{level}><p>{a}</p>" for q, a in faqs)
 
 
 def planet_link(p):
@@ -870,7 +872,7 @@ PAGES["faq/index.html"] = page(
     "FarWorlds questions answered: where the data comes from, what \u201cnot measured\u201d means, what the Earth-similarity estimate is — astronomy, not astrology.",
     "/faq/", f"""
 <section class="hero"><h1>Frequently asked questions</h1></section>
-<section>{faq_html(FAQS)}</section>""", faq_ld(FAQS))
+<section>{faq_html(FAQS, level=2)}</section>""", faq_ld(FAQS))
 
 PAGES["privacy/index.html"] = page(
     "Privacy — FarWorlds",

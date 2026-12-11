@@ -300,3 +300,8 @@ h1 span{color:var(--brand-deep);background:linear-gradient(transparent 62%,var(-
   .year-bar-lbl{display:none}
   .hero-links .btn{flex:1 1 100%;text-align:center}
 }
+
+/* Accessibility (11 Dec audit): skip link; FAQ questions h3->h2 same size */
+.skip-link{position:absolute;left:-9999px;top:0;background:#111;color:#fff;padding:12px 16px;z-index:9999;border-radius:0 0 8px 0;font-weight:600}
+.skip-link:focus{left:0}
+h2.faq-q{font-size:1.2rem;font-weight:700;letter-spacing:normal;line-height:normal;margin:1.2em 0 .4em}
