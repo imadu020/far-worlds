@@ -88,7 +88,7 @@ check("fmt shows unmeasured values honestly", fmt(null) === "not measured" && fm
 check("light-year conversion is the exact parsec factor (1 pc = 3.26156 ly)",
   ly(1.30119) === 4.24 && ly(null) === null);
 
-/* ---------- ads: placeholder-only config + inert hook + slots in built pages ---------- */
+/* ---------- ads: wired config (website 6270517) + inert hook + slots in built pages ---------- */
 const adsSrc = read("assets/js/ads.js");
 function memStorage() {
   const m = new Map();
@@ -104,9 +104,14 @@ const sandbox = {
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(adsSrc, sandbox);
-check("ADS_CONFIG.slots is empty (no invented keys)", Object.keys(sandbox.ADS_CONFIG.slots).length === 0);
+check("ADS_CONFIG.slots wired: page-top/page-bottom/in-content",
+  ["page-top", "page-bottom", "in-content"].every((k) => typeof sandbox.ADS_CONFIG.slots[k] === "string" && sandbox.ADS_CONFIG.slots[k].length > 0));
 check("ADS_CONFIG.smartlink is empty (inert)", sandbox.ADS_CONFIG.smartlink === "");
-check("no real invoke URL in ads.js source", !/https:\/\/[a-z0-9.-]+\/\d+\/[0-9a-f]{16,}\/invoke\.js/.test(adsSrc));
+check("ads.js carries this site's own invoke keys (6270517)",
+  adsSrc.includes("https://bauval.org/22/ba9fb72e4c0f34d0d2b3d0c38fe09c00/invoke.js") &&
+  adsSrc.includes("https://bauval.org/22/3f5629145818378332074f806c61b144/invoke.js") &&
+  adsSrc.includes("https://bauval.org/21/646e6c20a68ab63a744da9b5482ea151/invoke.js") &&
+  adsSrc.includes('id=\\"container-646e6c20a68ab63a744da9b5482ea151\\"'));
 check("noteGenuineDownload inert with empty smartlink",
   sandbox.noteGenuineDownload() === false && opened.length === 0);
 const count = (html, slot) => html.split(`data-slot="${slot}"`).length - 1;

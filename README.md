@@ -44,20 +44,20 @@ keep a saved collection, and get a deterministic planet of the day.
 - `assets/js/explorer.js` — filter/sort/similarity/planet-of-the-day/saved
   logic (pure core exported for Node) + browser UI. All searching, comparing
   and saving runs in the visitor's browser.
-- Verify: `node tests/explorer.test.mjs` — **32/32 checks pass** (dataset
+- Verify: `node tests/explorer.test.mjs` — **36/36 checks pass** (dataset
   integrity: baked count = fetched CSV count, no NaN/undefined names; filter
   logic on a fixture; similarity 0–1 bounded, Proxima Cen b = 0.86 and
   TRAPPIST-1 e = 0.94 rank sensibly; planet-of-the-day deterministic;
-  detail-page count matches the cap rule; ads config placeholder-only and
-  the genuine-download hook inert).
+  detail-page count matches the cap rule; ads config wired to website
+  6270517 and the genuine-download hook inert).
 
 ## Ads
 
 Fleet Adsterra slot pattern (page-top 728×90, in-content 300×250, page-bottom
-300×250 + Native, labelled footer Smartlink). Slots are empty placeholders
-until this site's own invoke keys are pasted into `assets/js/ads.js` during
-the launch chain (CHAIN_OWED step 7). `noteGenuineDownload()` is inert while
-`ADS_CONFIG.smartlink` is empty. **No popunder, no social bar — ever.**
+300×250 + Native). Wired 11 Dec 2026 to Adsterra website 6270517 — see
+`ADS_WIRE_11DEC.md`. The Smartlink placement stays unwired: the site has no
+genuine download/export, so `ADS_CONFIG.smartlink` is empty and
+`noteGenuineDownload()` is inert. **No popunder, no social bar — ever.**
 
 - Assumed production URL: https://far-worlds.pages.dev (confirm at Pages
   creation; if the project name differs, update `BASE` in build.py and rebuild).

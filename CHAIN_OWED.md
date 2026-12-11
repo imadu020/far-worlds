@@ -25,7 +25,7 @@ owner's signed-in Chrome / fleet accounts, per the standard fleet chain.
    to `head()` when issued.)
 6. **GA4** — create a property in account "Imad's Websites" (417567704),
    then add the gtag block to `head()` in build.py, rebuild, push.
-7. **Adsterra** — register the site under its real live domain (step 2's
+7. ✅ **DONE 11 Dec 2026 — Adsterra** website 6270517 (Approved) wired; see `ADS_WIRE_11DEC.md`. Smartlink placement 32792763 deliberately left unwired (no genuine download on this site; no footer link). Original step: register the site under its real live domain (step 2's
    confirmed URL; adult OFF; NO popunder/social bar) and collect:
    - 728×90 banner invoke key → `page-top` slot
    - 300×250 banner invoke key → `page-bottom` slot and the `in-content`
