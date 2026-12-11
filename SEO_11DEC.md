@@ -128,3 +128,13 @@ Enhancements:
   first-click Save confirm (from REVIEW_8DEC.md), GSC/Bing/GA4 chain.
 
 Commit / live URLs / IndexNow: recorded below after push.
+
+## Shipped
+- Commit `f84e4eff` on `main` (push verified: ls-remote == local HEAD).
+- Live-verified HTTP 200 with new titles/content: `/`,
+  `/how-many-exoplanets/`, `/travel-time-calculator/`, `/random-exoplanet/`,
+  `/size-comparison/`, `/compare/`, `/saved/`, `/lists/nearest/`,
+  `/planet/proxima-cen-b/`, `/sitemap.xml` (6,496 URLs).
+- IndexNow: all 6,496 sitemap URLs submitted to api.indexnow.org in 7
+  batches — HTTP 200 on every batch (first single-request attempt dropped
+  the connection; batched retry succeeded).
