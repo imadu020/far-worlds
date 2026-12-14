@@ -85,6 +85,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {robots}{canon}
