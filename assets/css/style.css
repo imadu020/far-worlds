@@ -308,3 +308,63 @@ h2.faq-q{font-size:1.2rem;font-weight:700;letter-spacing:normal;line-height:norm
 
 /* Mobile overflow guard (11 Dec): third-party ad content (native widget) can inject wider than the viewport (416px at 390) — contain it inside the slot with inner scroll; ad code/keys untouched, desktop unchanged. */
 @media (max-width:760px){.ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}.ad-slot iframe,.ad-slot img{max-width:100%}}
+
+/* ===== DESIGN REBUILD 16 Dec 2026 batch7d (Imad: more beautiful, not AI-made) ===== */
+.ad-slot{min-height:0!important;margin:22px auto;text-align:center;max-width:100%}
+.ad-slot:empty{display:none}
+.ad-label{display:none!important}
+.ad-slot.filled .ad-label{display:block!important;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;text-align:center;margin-bottom:6px}
+.ad-slot .ad-body{display:flex;justify-content:center;overflow-x:auto}
+@media (max-width:760px){.ad-slot.leader-slot{display:none!important}.ad-slot iframe,.ad-slot img{max-width:100%}}
+.eyebrow,.kicker{text-transform:none!important;letter-spacing:0!important;font-size:.95rem!important;font-weight:600}
+.site-head{box-shadow:none!important}
+.head-in{padding-top:10px!important;padding-bottom:10px!important;flex-wrap:nowrap!important}
+.site-head nav{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.site-head nav::-webkit-scrollbar{display:none}
+.site-head nav a{white-space:nowrap;padding:7px 8px!important;font-size:.95rem!important}
+.head-in{gap:14px!important}
+.hero{padding-top:30px!important;padding-bottom:18px!important}
+h1{font-size:clamp(2rem,4.6vw,3.15rem)!important;line-height:1.08!important;letter-spacing:-.02em}
+h1 span{color:inherit!important;background:none!important}
+.lede{font-size:1.08rem!important;max-width:42em}
+.card,.step,.sister-card{box-shadow:none!important}
+.btn{box-shadow:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Identity: an observatory logbook. Deep-space navy hero with real star
+   dots, starlight cyan only on dark, readable navy ink on white below. */
+:root{--brand:#00586b;--accent:#00586b;--brand-deep:#04222e;--accent-dark:#04222e;--ink:#0d1b24;--muted:#46606e}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:700}
+.hero-home{background:#061826!important;color:#eef6fa;border-radius:0 0 18px 18px;
+ padding:36px 30px 28px!important;position:relative;overflow:hidden}
+.hero-home::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff 50%,transparent 51%),
+ radial-gradient(1px 1px at 32% 68%,#bfe9ff 50%,transparent 51%),
+ radial-gradient(2px 2px at 58% 18%,#fff 50%,transparent 51%),
+ radial-gradient(1px 1px at 74% 44%,#ffe9b8 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 88% 76%,#fff 50%,transparent 51%),
+ radial-gradient(1px 1px at 45% 88%,#bfe9ff 50%,transparent 51%),
+ radial-gradient(1px 1px at 95% 12%,#fff 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 22% 90%,#fff 50%,transparent 51%)}
+.hero-home>*{position:relative}
+.hero-home h1{color:#fff}
+.hero-home .lede{color:#c9dde8!important}
+.hero-home .stat .num{color:#57d7f2;font-variant-numeric:tabular-nums}
+.hero-home .stat .lbl{color:#9fc0d2}
+.hero-home .proof{border-top:1px solid #1d4356}
+.btn{background:#00586b!important;color:#fff!important;border-radius:9px;font-weight:750;box-shadow:0 3px 0 #04222e!important}
+.hero-home .btn{background:#57d7f2!important;color:#04222e!important;box-shadow:0 3px 0 #0b3a4a!important}
+.btn.ghost{background:#fff!important;color:#04222e!important;border:2px solid #04222e;box-shadow:none!important}
+.hero-home .btn.ghost{background:transparent!important;color:#eef6fa!important;border-color:#57d7f2}
+.tool{border:2px solid #04222e!important;border-radius:14px;box-shadow:0 6px 0 #04222e!important;margin-top:20px}
+.card,.step{border:1.5px solid #b9d2de!important;border-radius:10px;background:#fff}
+input[data-f-q]{font-size:1.25rem!important;border:2px solid #00586b!important;border-radius:10px;padding:13px!important}
+.preset{border-radius:999px;border:1.5px solid #00586b;background:#fff;font-weight:650}
+.head-in{max-width:1240px!important}
+.hero-home .stat .num{letter-spacing:0!important}
+.hero-home{padding:28px 30px 22px!important}
+.hero-links .btn{padding:10px 16px}
+@media(max-width:640px){.hero-home{padding:24px 20px 18px!important}.hero-home h1{font-size:1.9rem!important}
+.hero-home .proof{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+.hero-home .stat .num{font-size:1.5rem!important}.hero-links{display:flex;flex-wrap:wrap;gap:8px}}

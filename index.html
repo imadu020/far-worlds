@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Exoplanet Explorer — All 6,476 Confirmed Planets | FarWorlds">
 <meta name="twitter:description" content="Free exoplanet explorer: search all 6,476 confirmed exoplanets from the NASA archive by name, method, year, distance and size. Compare, save, no sign-up.">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=design16d">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FarWorlds","url":"https://far-worlds.pages.dev/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many exoplanets have been discovered?", "acceptedAnswer": {"@type": "Answer", "text": "The NASA Exoplanet Archive lists 6,476 confirmed exoplanets in 4,868 star systems (fetched 7 December 2026), with 386 carrying a 2026 discovery year. The full count by year, method and telescope is on our How Many Exoplanets page."}}, {"@type": "Question", "name": "What is the closest exoplanet to Earth?", "acceptedAnswer": {"@type": "Answer", "text": "Proxima Cen b and Proxima Cen d, orbiting Proxima Centauri about 4.24 light-years away. No confirmed planet is closer \u2014 see the Closest Exoplanets list."}}, {"@type": "Question", "name": "How long would it take to travel to the nearest exoplanet?", "acceptedAnswer": {"@type": "Answer", "text": "Light itself takes about 4.24 years. At 10% of the speed of light \u2014 far beyond any spacecraft built \u2014 the cruise alone would take about 42 years. Try any planet and speed in the Travel Time Calculator."}}, {"@type": "Question", "name": "Where does FarWorlds get its data?", "acceptedAnswer": {"@type": "Answer", "text": "Every planet here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched on 7 December 2026: 6,476 confirmed planets in 4,868 star systems. The full credit and the exact source are on the Data Sources page."}}, {"@type": "Question", "name": "What does \u201cnot measured\u201d mean?", "acceptedAnswer": {"@type": "Answer", "text": "The archive has no measured value for that field for that planet. We show \u201cnot measured\u201d rather than guessing \u2014 many planets, for example, have a known size but no measured mass."}}, {"@type": "Question", "name": "What is the Earth-similarity estimate?", "acceptedAnswer": {"@type": "Answer", "text": "A simple score from 0 to 1 computed only from a planet's radius and equilibrium temperature: how close its size is to Earth's, and how close its temperature is to the 255\u2013290 K band. It is a rough size-and-temperature similarity estimate, not a habitability verdict \u2014 it says nothing about atmosphere, water, or whether anything could live there."}}, {"@type": "Question", "name": "Is FarWorlds about astrology?", "acceptedAnswer": {"@type": "Answer", "text": "No. FarWorlds is an astronomy site: real planets, real measurements, published by NASA's Exoplanet Archive. Astrology is not part of this site in any way."}}, {"@type": "Question", "name": "Does every planet have its own page?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every one of the 6,476 planets in the dataset has its own page with all of its archive fields \u2014 the fields the archive has not measured for that planet are shown as \u201cnot measured\u201d on its page, exactly as in the explorer."}}, {"@type": "Question", "name": "Is it free? Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "Completely free, no account, no sign-up. Searching, comparing and saving all happen in your browser."}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "FarWorlds", "url": "https://far-worlds.pages.dev/", "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://far-worlds.pages.dev/?q={search_term_string}"}, "query-input": "required name=search_term_string"}}</script>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -36,14 +36,10 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<div class="ad-slot leader-slot" data-slot="page-top"></div>
 
 <section class="hero hero-home">
-  <p class="kicker">Free · No sign-up · Real NASA data</p>
   <h1>Every confirmed exoplanet — <span>6,476 worlds, one explorer</span></h1>
-  <p class="lede">The complete NASA Exoplanet Archive with the scientist-grade interface stripped away.
-  Search by name, or filter by how a planet was found, when, how far away it is and how big it is —
-  results update as you type, and every planet has its own page.</p>
+  <p class="lede">Search all 6,476 confirmed exoplanets from NASA's archive — by name, distance, size or discovery year. Every planet has its own page. Free, no account.</p>
   <div class="proof">
     <div class="stat"><span class="num">6,476</span><span class="lbl">confirmed exoplanets</span></div>
     <div class="stat"><span class="num">4,868</span><span class="lbl">star systems</span></div>
@@ -54,7 +50,6 @@
   <a class="btn ghost" href="/how-many-exoplanets/">How many exoplanets are there?</a>
   <a class="btn ghost" href="/random-exoplanet/">Show me a random planet</a></p>
 </section>
-<div data-potd></div>
 <div class="tool" data-explorer id="explorer">
   <form class="tool-form" autocomplete="off" onsubmit="return false">
     <label class="fld fld-big">Search planets or host stars
@@ -92,9 +87,11 @@
     <p><button type="button" class="btn ghost" data-f-more hidden>Show more planets</button></p>
   </form>
 </div>
-<div class="ad-slot" data-slot="in-content"></div>
+<div class="ad-slot" data-slot="native"></div>
+<div data-potd></div>
 <section>
-  <h2>Tools built on the same archive</h2>
+  <div class="ad-slot leader-slot" data-slot="page-top"></div>
+<h2>Tools built on the same archive</h2>
   <div class="cards">
     <a class="card" href="/how-many-exoplanets/"><span class="card-title">How Many Exoplanets?</span><span class="card-ex">The full count — by discovery year, method and telescope — computed from the archive itself.</span><span class="card-go">See the count →</span></a>
     <a class="card" href="/travel-time-calculator/"><span class="card-title">Travel Time Calculator</span><span class="card-ex">How long to reach any of the 6,476 planets — at Voyager speed, 10% of light speed, or your own.</span><span class="card-go">Plan the trip →</span></a>
@@ -112,7 +109,8 @@
   </div>
 </section>
 <section>
-  <h2>Honest about what the numbers mean</h2>
+  <div class="ad-slot" data-slot="in-content"></div>
+<h2>Honest about what the numbers mean</h2>
   <div class="steps">
     <div class="step"><strong>Nothing is filled in</strong>If the archive has not measured a planet's mass, this site says “not measured”. No invented figures, ever.</div>
     <div class="step"><strong>The similarity score is labelled</strong>Our Earth-similarity figure uses only radius and equilibrium temperature. It is a rough size-and-temperature similarity estimate, not a habitability verdict.</div>
@@ -135,7 +133,7 @@
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/ads.js?v=ads16d" defer></script>
 <script src="/assets/js/explorer.js" defer></script>
 </body>
 </html>

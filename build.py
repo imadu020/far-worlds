@@ -106,7 +106,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=design16d">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
 </head>
@@ -157,7 +157,7 @@ def foot():
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/ads.js?v=ads16d" defer></script>
 <script src="/assets/js/explorer.js" defer></script>
 </body>
 </html>
@@ -349,11 +349,8 @@ PAGES["index.html"] = page(
     f"Free exoplanet explorer: search all {COUNT_FMT} confirmed exoplanets from the NASA archive by name, method, year, distance and size. Compare, save, no sign-up.",
     "/", f"""
 <section class="hero hero-home">
-  <p class="kicker">Free · No sign-up · Real NASA data</p>
   <h1>Every confirmed exoplanet — <span>{COUNT_FMT} worlds, one explorer</span></h1>
-  <p class="lede">The complete NASA Exoplanet Archive with the scientist-grade interface stripped away.
-  Search by name, or filter by how a planet was found, when, how far away it is and how big it is —
-  results update as you type, and every planet has its own page.</p>
+  <p class="lede">Search all 6,476 confirmed exoplanets from NASA's archive — by name, distance, size or discovery year. Every planet has its own page. Free, no account.</p>
   <div class="proof">
     <div class="stat"><span class="num">{COUNT_FMT}</span><span class="lbl">confirmed exoplanets</span></div>
     <div class="stat"><span class="num">{SYSTEMS:,}</span><span class="lbl">star systems</span></div>
@@ -364,7 +361,6 @@ PAGES["index.html"] = page(
   <a class="btn ghost" href="/how-many-exoplanets/">How many exoplanets are there?</a>
   <a class="btn ghost" href="/random-exoplanet/">Show me a random planet</a></p>
 </section>
-<div data-potd></div>
 <div class="tool" data-explorer id="explorer">
   <form class="tool-form" autocomplete="off" onsubmit="return false">
     <label class="fld fld-big">Search planets or host stars
@@ -402,9 +398,11 @@ PAGES["index.html"] = page(
     <p><button type="button" class="btn ghost" data-f-more hidden>Show more planets</button></p>
   </form>
 </div>
-<div class="ad-slot" data-slot="in-content"></div>
+<div class="ad-slot" data-slot="native"></div>
+<div data-potd></div>
 <section>
-  <h2>Tools built on the same archive</h2>
+  <div class="ad-slot leader-slot" data-slot="page-top"></div>
+<h2>Tools built on the same archive</h2>
   <div class="cards">
     <a class="card" href="/how-many-exoplanets/"><span class="card-title">How Many Exoplanets?</span><span class="card-ex">The full count — by discovery year, method and telescope — computed from the archive itself.</span><span class="card-go">See the count →</span></a>
     <a class="card" href="/travel-time-calculator/"><span class="card-title">Travel Time Calculator</span><span class="card-ex">How long to reach any of the {COUNT_FMT} planets — at Voyager speed, 10% of light speed, or your own.</span><span class="card-go">Plan the trip →</span></a>
@@ -422,7 +420,8 @@ PAGES["index.html"] = page(
   </div>
 </section>
 <section>
-  <h2>Honest about what the numbers mean</h2>
+  <div class="ad-slot" data-slot="in-content"></div>
+<h2>Honest about what the numbers mean</h2>
   <div class="steps">
     <div class="step"><strong>Nothing is filled in</strong>If the archive has not measured a planet's mass, this site says \u201cnot measured\u201d. No invented figures, ever.</div>
     <div class="step"><strong>The similarity score is labelled</strong>Our Earth-similarity figure uses only radius and equilibrium temperature. It is {SIM_LABEL}.</div>
