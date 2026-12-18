@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "tools", "pscomppars.csv")
 OUT = os.path.join(ROOT, "assets", "data", "planets.json")
 META = os.path.join(ROOT, "assets", "data", "meta.json")
-FETCH_DATE = "7 December 2026"
+FETCH_DATE = "18 December 2026"
 SOURCE_URL = ("https://exoplanetarchive.ipac.caltech.edu/TAP/sync?"
               "query=select+*+from+pscomppars&format=csv")
 

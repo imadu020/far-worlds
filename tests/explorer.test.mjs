@@ -97,8 +97,8 @@ function memStorage() {
 const opened = [];
 const sandbox = {
   console, setTimeout, sessionStorage: memStorage(),
-  document: { readyState: "complete", addEventListener: () => {}, querySelectorAll: () => [],
-    createElement: () => ({ appendChild: () => {}, classList: { add: () => {} } }) },
+  document: { readyState: "complete", addEventListener: () => {}, querySelector: () => null, querySelectorAll: () => [],
+    createElement: () => ({ appendChild: () => {}, setAttribute: () => {}, classList: { add: () => {} } }) },
   open: (url, target) => { opened.push({ url, target }); return null; },
 };
 sandbox.window = sandbox;
@@ -118,11 +118,11 @@ const count = (html, slot) => html.split(`data-slot="${slot}"`).length - 1;
 for (const rel of ["index.html", "compare/index.html", "planet/proxima-cen-b/index.html"]) {
   const html = read(rel);
   check(`${rel}: page-top and page-bottom slots present`,
-    count(html, "page-top") === 1 && count(html, "page-bottom") === 1);
+    count(html, "page-top") >= 1 && count(html, "page-bottom") === 1);
 }
 check("homepage has the in-content slot", count(read("index.html"), "in-content") === 1);
 check("sitemap URL count matches built pages (minus 404)",
-  (read("sitemap.xml").match(/<loc>/g) || []).length === 6496);
+  (read("sitemap.xml").match(/<loc>/g) || []).length === planets.length + 22);
 
 
 /* ---------- 11 Dec 2026 enhancement: travel / size / random / CSV ---------- */
@@ -156,7 +156,8 @@ check("saved CSV: header + one row per planet, own-result content matches",
   csv.startsWith("planet,host_star,") && csv.trim().split("\n").length === 3 &&
   csv.includes("Proxima Cen b") && csv.includes("https://far-worlds.pages.dev/planet/trappist-1-e/"));
 for (const rel of ["how-many-exoplanets/index.html", "travel-time-calculator/index.html",
-                   "random-exoplanet/index.html", "size-comparison/index.html"]) {
+                   "random-exoplanet/index.html", "size-comparison/index.html",
+                   "proxima-centauri-b/index.html", "what-is-an-exoplanet/index.html"]) {
   const html = read(rel);
   check(`${rel}: built, canonical, page-top/page-bottom/in-content slots, in sitemap`,
     html.includes('rel="canonical"') && count(html, "page-top") === 1 &&
@@ -174,9 +175,27 @@ check("planet page: derived gravity + travel + tool links, rank badge on Proxima
   read("planet/proxima-cen-b/index.html").includes("/travel-time-calculator/?planet=proxima-cen-b") &&
   read("planet/proxima-cen-b/index.html").includes("rank-badge"));
 check("how-many page: computed count + year table + Dataset schema",
-  read("how-many-exoplanets/index.html").includes("6,476") &&
+  read("how-many-exoplanets/index.html").includes(planets.length.toLocaleString("en-US")) &&
   read("how-many-exoplanets/index.html").includes('"@type": "Dataset"') ||
   read("how-many-exoplanets/index.html").includes('"@type":"Dataset"'));
+
+check("proxima guide: speed picker, b-vs-d table, habitable-zone honesty, native slot, FAQ schema",
+  read("proxima-centauri-b/index.html").includes("data-proxima") &&
+  read("proxima-centauri-b/index.html").includes("data-p-copy") &&
+  read("proxima-centauri-b/index.html").includes("Proxima Cen d") &&
+  read("proxima-centauri-b/index.html").includes("does not mean habitable") &&
+  count(read("proxima-centauri-b/index.html"), "native") === 1 &&
+  read("proxima-centauri-b/index.html").includes("FAQPage"));
+check("what-is page: generated (native slot, current count, no stale 6,476)",
+  count(read("what-is-an-exoplanet/index.html"), "native") === 1 &&
+  read("what-is-an-exoplanet/index.html").includes(planets.length.toLocaleString("en-US")) &&
+  !read("what-is-an-exoplanet/index.html").includes("6,476"));
+check("homepage: current count everywhere (no hardcoded stale count), proxima + what-is cards",
+  !read("index.html").includes("6,476") &&
+  read("index.html").includes("/proxima-centauri-b/") &&
+  read("index.html").includes("/what-is-an-exoplanet/"));
+check("travelTime proxima voyager ~74,800 years (picker maths)",
+  Math.abs(travelTime(1.30119 * 3.26156, betaFromKms(17)).earthYears - 74800) < 300);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

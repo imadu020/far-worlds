@@ -153,7 +153,7 @@ def foot():
   <div class="site-foot-in">
   <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched {FETCH_DATE}.</p>
   <p class="foot-note">{DISCLAIMER}</p>
-  <p class="small"><a href="/how-many-exoplanets/">How many exoplanets?</a> · <a href="/how-exoplanets-are-found/">How exoplanets are found</a> · <a href="/travel-time-calculator/">Travel time calculator</a> · <a href="/random-exoplanet/">Random exoplanet</a> · <a href="/size-comparison/">Size vs Earth</a></p>
+  <p class="small"><a href="/what-is-an-exoplanet/">What is an exoplanet?</a> · <a href="/proxima-centauri-b/">Proxima Centauri b</a> · <a href="/how-many-exoplanets/">How many exoplanets?</a> · <a href="/how-exoplanets-are-found/">How exoplanets are found</a> · <a href="/travel-time-calculator/">Travel time calculator</a> · <a href="/random-exoplanet/">Random exoplanet</a> · <a href="/size-comparison/">Size vs Earth</a></p>
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
@@ -276,7 +276,7 @@ LISTS = [
      MOST_SIMILAR, LIST_COLS + [("Similarity estimate", "sim")]),
 ]
 LIST_INTRO = {
-    "nearest": f"The closest known exoplanets are <strong>{esc(_near1['n'])}</strong> and <strong>Proxima Cen b</strong>, both orbiting Proxima Centauri about {ly(_near1['dist'])} light-years from Earth — no confirmed planet is nearer. The full top 50, nearest first:",
+    "nearest": f"The closest known exoplanets are <strong>{esc(_near1['n'])}</strong> and <strong>Proxima Cen b</strong>, both orbiting Proxima Centauri about {ly(_near1['dist'])} light-years from Earth — no confirmed planet is nearer. <a href='/proxima-centauri-b/'>Proxima Centauri b guide: habitable? travel time?</a> The full top 50, nearest first:",
     "largest": f"The largest confirmed exoplanet by measured radius is <strong>{esc(_large1['n'])}</strong> at {fmt(_large1['r'])} Earth radii (Earth = 1). The full top 50, biggest first:",
     "smallest": f"The smallest confirmed exoplanet by measured radius is <strong>{esc(_small1['n'])}</strong> at {fmt(_small1['r'])} Earth radii — smaller than Mercury. The full top 50, smallest first:",
     "hottest": f"The hottest confirmed exoplanet by equilibrium temperature is <strong>{esc(_hot1['n'])}</strong> at {fmt(_hot1['eqt'])} K. Equilibrium temperature is calculated from the star's heat and the planet's orbit, not a surface measurement. The full top 50:",
@@ -350,7 +350,7 @@ PAGES["index.html"] = page(
     "/", f"""
 <section class="hero hero-home">
   <h1>Every confirmed exoplanet — <span>{COUNT_FMT} worlds, one explorer</span></h1>
-  <p class="lede">Search all 6,476 confirmed exoplanets from NASA's archive — by name, distance, size or discovery year. Every planet has its own page. Free, no account.</p>
+  <p class="lede">Search all {COUNT_FMT} confirmed exoplanets from NASA's archive — by name, distance, size or discovery year. Every planet has its own page. Free, no account.</p>
   <div class="proof">
     <div class="stat"><span class="num">{COUNT_FMT}</span><span class="lbl">confirmed exoplanets</span></div>
     <div class="stat"><span class="num">{SYSTEMS:,}</span><span class="lbl">star systems</span></div>
@@ -410,6 +410,8 @@ PAGES["index.html"] = page(
     <a class="card" href="/random-exoplanet/"><span class="card-title">Random Exoplanet</span><span class="card-ex">One real confirmed planet, picked at random from the full archive. Filter first if you like.</span><span class="card-go">Pick a world →</span></a>
     <a class="card" href="/compare/"><span class="card-title">Compare Planets</span><span class="card-ex">Up to 3 planets side by side against Earth — radius, mass, distance, temperature, method.</span><span class="card-go">Compare →</span></a>
     <a class="card" href="/how-exoplanets-are-found/"><span class="card-title">How Exoplanets Are Found</span><span class="card-ex">Every discovery method explained, with the archive's own counts for each.</span><span class="card-go">Learn the methods →</span></a>
+    <a class="card" href="/proxima-centauri-b/"><span class="card-title">Proxima Centauri b — Closest Exoplanet</span><span class="card-ex">Is it habitable? How long would the trip take at Voyager speed, 10% of light speed, or a light sail? Pick a speed and see.</span><span class="card-go">Meet the neighbour →</span></a>
+    <a class="card" href="/what-is-an-exoplanet/"><span class="card-title">What Is an Exoplanet?</span><span class="card-ex">The plain-English guide: how planets around other stars are found, and what “Earth-like” really means.</span><span class="card-go">Start here →</span></a>
   </div>
 </section>
 <section>
@@ -716,6 +718,227 @@ speed, and about 75,000 years at Voyager 1's speed. Distances are the archive's 
 <p class="small">Cruise time only, computed from the archive distance (1 parsec = 3.26156 light-years).</p></section>
 <section><h2>Questions</h2>{faq_html(_travel_faqs)}</section>""",
     faq_ld(_travel_faqs))
+
+# ------------------------------------------------------------ Proxima Centauri b guide (18 Dec 2026, fleet slot 37)
+# Query-led: closest exoplanet / Proxima b habitable / how long to travel /
+# can we see it. Every figure from the archive rows for b and d; travel times
+# are labelled arithmetic (distance / speed, cruise only) matching explorer.js.
+_proxd = BY_SLUG["proxima-cen-d"]
+_prox_ly_exact = _prox["dist"] * LY_PER_PC
+_C_KMS = 299792.458
+_speed_rows_data = [
+    ("Light / radio signal", "299,792 km/s (speed of light)", _prox_ly_exact,
+     "The one-way radio delay. Nothing with mass can travel this fast."),
+    ("Breakthrough Starshot light sail (concept)", "20% of light speed", _prox_ly_exact / 0.20,
+     "A proposed gram-scale probe pushed by lasers — not built, no people, no braking: a flyby."),
+    ("10% of light speed", "29,979 km/s", _prox_ly_exact / 0.10,
+     "Far beyond any spacecraft built; the scale where the trip fits a human lifetime."),
+    ("1% of light speed", "2,998 km/s", _prox_ly_exact / 0.01,
+     "Still about 15x faster than the fastest object humans have made."),
+    ("Parker Solar Probe (fastest human-made object)", "~192 km/s", _prox_ly_exact * _C_KMS / 192,
+     "Its record speed happens diving past the Sun; it is not heading to Proxima and could not cruise there."),
+    ("Voyager 1 (leaving the Solar System)", "~17 km/s", _prox_ly_exact * _C_KMS / 17,
+     "The fastest probe actually travelling away from the Sun toward interstellar space."),
+]
+_speed_rows = "".join(
+    f"<tr><th>{n}</th><td>{sp}</td><td>{y:,.1f} years</td><td>{note}</td></tr>" if y < 100 else
+    f"<tr><th>{n}</th><td>{sp}</td><td>{y:,.0f} years</td><td>{note}</td></tr>"
+    for n, sp, y, note in _speed_rows_data)
+_voy_years = _prox_ly_exact * _C_KMS / 17
+_prox_faqs = [
+    ("What is the closest exoplanet to Earth?",
+     f"Proxima Cen b (also written Proxima Centauri b), orbiting Proxima Centauri, the nearest star to the Sun, "
+     f"about {_prox_ly} light-years away. Its smaller sibling Proxima Cen d orbits the same star, so both share "
+     "that distance; b is the famous one because it sits in the star's habitable zone."),
+    ("Is Proxima Centauri b habitable?",
+     "Nobody knows. It orbits in its star's habitable zone — the distance where a suitable atmosphere could allow "
+     "liquid water on the surface — but habitable zone does not mean habitable. Proxima Centauri is a flare star: "
+     "its ultraviolet and X-ray outbursts could have stripped any atmosphere away, and no atmosphere has been "
+     "measured. Until one is, habitability is an open question, not a yes."),
+    ("How long would it take to travel to Proxima Centauri b?",
+     f"At Voyager 1's speed (about 17 km/s) roughly {_voy_years:,.0f} years. At 10% of light speed — far beyond "
+     f"any spacecraft built — about {_prox_ly_exact / 0.1:.0f} years of cruise. The proposed Breakthrough Starshot "
+     f"light sail, at 20% of light speed, would take about {_prox_ly_exact / 0.2:.0f} years, but it is a concept "
+     "for a gram-scale probe, not a ship. Light itself takes about 4.24 years."),
+    ("Can we see Proxima Centauri b through a telescope?",
+     f"No. It has never been photographed. It was found in 2016 by the radial-velocity method — the star's tiny "
+     f"wobble — and no transit of the planet across its star has been observed, so even its radius is not measured "
+     f"the way transiting planets' radii are. Direct imaging has captured only {METHOD_COUNTS['Imaging']} of the "
+     f"{COUNT_FMT} confirmed exoplanets, almost all large young giants far from their stars."),
+    ("What is the difference between Proxima Centauri b and d?",
+     f"Same star, same distance ({_prox_ly} light-years). b: {_prox['per']} day year, archive mass "
+     f"{_prox['mass']} Earth masses, equilibrium temperature {_prox['eqt']} K, in the habitable zone. "
+     f"d: {_proxd['per']} day year, {_proxd['mass']} Earth masses, {_proxd['eqt']} K, orbiting closer in. "
+     "Both were found by radial velocity; there is no confirmed Proxima Centauri c in the archive."),
+    ("How long is a year on Proxima Centauri b?",
+     f"About {_prox['per']} Earth days — it orbits very close to a dim red dwarf, so its habitable zone is "
+     "tight against the star. At that distance it is probably tidally locked: one side always facing the star."),
+]
+PAGES["proxima-centauri-b/index.html"] = page(
+    "Proxima Centauri b — Closest Exoplanet, Habitable? Travel Time | FarWorlds",
+    f"Proxima Centauri b is the closest exoplanet to Earth ({_prox_ly} light-years). Is it habitable? How long "
+    f"to get there — {_voy_years:,.0f} years at Voyager speed? Pick a speed and see, from NASA archive data.",
+    "/proxima-centauri-b/", f"""
+<section class="hero"><p class="kicker">Closest exoplanet</p>
+<h1>Proxima Centauri b — <span>the closest exoplanet to Earth</span></h1>
+<p class="lede"><strong>Answer in 10 seconds:</strong> Proxima Cen b orbits Proxima Centauri, the nearest star
+to the Sun, about <strong>{_prox_ly} light-years</strong> away. Its year lasts <strong>{_prox['per']} days</strong>,
+its archive mass is <strong>{_prox['mass']} Earth masses</strong>, and it sits in its star's
+<strong>habitable zone</strong> — which does <em>not</em> mean habitable: its flare-star sun may have stripped
+any atmosphere, and none has been measured. Getting there at Voyager 1's speed would take about
+<strong>{_voy_years:,.0f} years</strong>. Pick a speed below and check for yourself.</p>
+<div class="proof">
+  <div class="stat"><span class="num">{_prox_ly} ly</span><span class="lbl">distance from Earth</span></div>
+  <div class="stat"><span class="num">{_prox['per']} days</span><span class="lbl">one year on Proxima Cen b</span></div>
+  <div class="stat"><span class="num">{_prox['mass']} M⊕</span><span class="lbl">archive mass (Earth = 1)</span></div>
+  <div class="stat"><span class="num">{_prox['eqt']} K</span><span class="lbl">equilibrium temperature (≈ {round(_prox['eqt'] - 273.15)} °C)</span></div>
+</div>
+<p class="small">Free · No sign-up · Runs on your device · Figures from the NASA Exoplanet Archive, fetched {FETCH_DATE}</p>
+</section>
+<div class="tool" data-proxima data-dist-ly="{_prox_ly_exact:.4f}">
+  <h2>How long would it take to get to Proxima Centauri b?</h2>
+  <p>Pick a speed. Cruise time only — constant speed, no acceleration, braking or fuel.</p>
+  <div class="preset-row" role="group" aria-label="Speed picker">
+    <button type="button" class="preset" data-p-preset data-kms="17">Voyager 1 · ~17 km/s</button>
+    <button type="button" class="preset" data-p-preset data-kms="192">Parker Solar Probe · ~192 km/s</button>
+    <button type="button" class="preset" data-p-preset data-pct="1">1% of light speed</button>
+    <button type="button" class="preset" data-p-preset data-pct="10">10% of light speed</button>
+    <button type="button" class="preset" data-p-preset data-pct="20">Starshot light sail (concept) · 20% of light speed</button>
+  </div>
+  <label class="fld">Or your own speed (% of light speed)
+    <input type="number" data-p-speed min="0" max="99.9" step="any" placeholder="e.g. 5"></label>
+  <div class="calc-result" data-p-result role="status"><p>At Voyager 1's speed (~17 km/s), the cruise to
+  Proxima Centauri b ({_prox_ly} light-years) takes about <strong>{_voy_years:,.0f} years</strong> —
+  roughly {_voy_years / 80:,.0f} human lifetimes of 80 years. Light itself takes {_prox_ly} years.</p></div>
+  <p><button type="button" class="btn ghost" data-p-copy>Copy this result</button>
+  <span class="small" data-p-copy-note role="status"></span></p>
+  <p class="small">Worked out as distance ÷ speed, the same maths as our
+  <a href="/travel-time-calculator/?planet=proxima-cen-b">travel time calculator</a> — try any of the
+  {COUNT_FMT} planets there.</p>
+</div>
+<div class="ad-slot" data-slot="native"></div>
+<section><h2>Every speed, side by side</h2>
+<div class="tbl-wrap"><table class="data"><thead><tr><th>Way of travelling</th><th>Speed</th>
+<th>Cruise time to Proxima Cen b</th><th>Honest note</th></tr></thead>
+<tbody>{_speed_rows}</tbody></table></div>
+<p class="small">Distance {_prox['dist']} parsecs = {_prox_ly} light-years (archive distance, unit-converted).
+Cruise only; a real mission must also accelerate and, to stay, brake.</p></section>
+<section><h2>Proxima Centauri b vs d vs Earth</h2>
+<p>Two confirmed planets share the nearest star. Earth is included as the reference — its figures are
+definitions (1 Earth mass, 1 Earth radius), not archive rows.</p>
+<div class="tbl-wrap"><table class="data"><thead><tr><th></th><th><a href="/planet/proxima-cen-b/">Proxima Cen b</a></th>
+<th><a href="/planet/proxima-cen-d/">Proxima Cen d</a></th><th>Earth</th></tr></thead><tbody>
+<tr><th>Distance from Earth</th><td>{_prox_ly} light-years</td><td>{_prox_ly} light-years</td><td>—</td></tr>
+<tr><th>Year length</th><td>{_prox['per']} days</td><td>{_proxd['per']} days</td><td>365.25 days</td></tr>
+<tr><th>Mass (archive)</th><td>{_prox['mass']} Earth masses</td><td>{_proxd['mass']} Earth masses</td><td>1 Earth mass</td></tr>
+<tr><th>Radius (archive)</th><td>{_prox['r']} Earth radii*</td><td>{_proxd['r']} Earth radii*</td><td>1 Earth radius</td></tr>
+<tr><th>Equilibrium temperature</th><td>{_prox['eqt']} K (≈ {round(_prox['eqt'] - 273.15)} °C)</td>
+<td>{_proxd['eqt']} K (≈ {round(_proxd['eqt'] - 273.15)} °C)</td><td>255 K (≈ −18 °C, before greenhouse warming)</td></tr>
+<tr><th>Discovered</th><td>{_prox['y']}, {_prox['m']}</td><td>{_proxd['y']}, {_proxd['m']}</td><td>—</td></tr>
+<tr><th>Habitable zone?</th><td>Yes — in the zone, habitability unknown</td><td>Orbits closer in; not the habitable-zone planet</td><td>Yes, and inhabited</td></tr>
+</tbody></table></div>
+<p class="small">*Honesty note: neither planet has been seen transiting its star, so these radii are not
+direct measurements the way a transiting planet's radius is. We show the archive's values and say so.
+Radial velocity likewise gives a minimum mass. Equilibrium temperature is calculated from starlight and
+orbit, not measured on a surface. Source: NASA Exoplanet Archive rows for both planets, fetched {FETCH_DATE}.</p></section>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>“Habitable zone” does not mean habitable</h2>
+<p>The habitable zone is only a distance range: where a planet <em>with a suitable atmosphere</em> could keep
+liquid water on its surface. Proxima Cen b is in that range because its star is a dim red dwarf
+(spectral type {_prox['sp']}), so the zone hugs the star — hence the {_prox['per']}-day year.</p>
+<p>Three problems stand between “in the zone” and “habitable”. First, Proxima Centauri flares: bursts of
+ultraviolet and X-ray radiation far stronger than Earth's share from the Sun could strip an atmosphere and
+water away over time. Second, at that closeness the planet is probably tidally locked, one face in permanent
+daylight, the other in permanent night — an atmosphere or ocean would have to move the heat around. Third,
+and simplest: <strong>no atmosphere has been measured at all</strong>. Without air, there is no surface liquid
+water whatever the orbit. Anyone who tells you Proxima Cen b is habitable — or inhabited — is ahead of the data.</p>
+<p>Our <a href="/lists/most-earth-like/">most Earth-like list</a> ranks planets by a labelled size-and-temperature
+estimate ({SIM_LABEL}); Proxima Cen b's score there comes with the same warning.</p></section>
+<section><h2>Can we see it through a telescope?</h2>
+<p>No photograph of Proxima Cen b exists. It was detected in {_prox['y']} by the radial-velocity method:
+the planet's gravity tugs Proxima Centauri in a small repeating wobble, read from the star's spectrum at
+{_prox['fac']}. That is how {METHOD_COUNTS['Radial Velocity']:,} of the {COUNT_FMT} confirmed exoplanets were found.
+Direct imaging — actually photographing the planet — accounts for only {METHOD_COUNTS['Imaging']}, nearly all
+large, young, self-glowing giants orbiting far from their stars, where the glare problem is survivable.
+A roughly Earth-mass planet hugging a red dwarf is the opposite of that. <a href="/how-exoplanets-are-found/">How
+exoplanets are found, method by method</a>.</p></section>
+<section><h2>Questions, answered honestly</h2>{faq_html(_prox_faqs)}
+<p><a href="/lists/nearest/">The 50 closest exoplanets</a> · <a href="/compare/?add=proxima-cen-b">Compare
+Proxima Cen b vs Earth</a> · <a href="/size-comparison/?planet=proxima-cen-b">Size vs Earth, to scale</a> ·
+<a href="/what-is-an-exoplanet/">What is an exoplanet?</a></p></section>""",
+    faq_ld(_prox_faqs))
+
+# ------------------------------------------------------------ what is an exoplanet (orphan integrated 18 Dec 2026, slot 37)
+# Was a hand-written page outside the generator (0 ad slots, stale counts a
+# rebuild would drop from the sitemap). Now generated like every other page.
+_what_faqs = [
+    ("What is an exoplanet?",
+     f"A planet that orbits a star other than our Sun. The NASA Exoplanet Archive snapshot FarWorlds uses "
+     f"(fetched {FETCH_DATE}) lists {COUNT_FMT} confirmed exoplanets in {SYSTEMS:,} star systems — every one "
+     "has its own page here."),
+    ("What is the closest exoplanet to Earth?",
+     f"Proxima Cen b, about {_prox_ly} light-years away around Proxima Centauri, the nearest star to the Sun. "
+     "Its sibling Proxima Cen d shares the same star and distance."),
+    ("How are exoplanets discovered?",
+     f"Mostly without being seen. Of the {COUNT_FMT} confirmed planets, {METHOD_COUNTS['Transit']:,} were found "
+     f"by transit (starlight dimming as the planet crosses) and {METHOD_COUNTS['Radial Velocity']:,} by radial "
+     f"velocity (the star's wobble). Direct imaging accounts for only {METHOD_COUNTS['Imaging']}."),
+    ("Can we see an exoplanet through a telescope?",
+     f"Only a handful: {METHOD_COUNTS['Imaging']} of {COUNT_FMT} confirmed exoplanets were found by direct "
+     "imaging, almost all large young giants far from their stars. The rest are detected by their effect on "
+     "their star's light or motion."),
+    ("What does “Earth-like” or “habitable zone” mean?",
+     "Habitable zone is a distance range where liquid water could exist on a surface with a suitable "
+     "atmosphere — it does not mean habitable, and never means inhabited. Our Earth-similarity figure is " +
+     SIM_LABEL + "."),
+    ("How many exoplanets are there?",
+     f"{COUNT_FMT} confirmed in the archive snapshot fetched {FETCH_DATE}, with {YEAR_COUNTS[YEAR_MAX]:,} "
+     f"carrying a {YEAR_MAX} discovery year. Thousands more candidates await confirmation, and the true "
+     "number in the galaxy is far larger than any confirmed list."),
+]
+PAGES["what-is-an-exoplanet/index.html"] = page(
+    "What Is an Exoplanet? Plain-English Guide + Closest Worlds | FarWorlds",
+    f"An exoplanet is a planet orbiting another star. How {COUNT_FMT} were found, the closest one "
+    f"({_prox_ly} light-years), and what “Earth-like” really means — from NASA archive data.",
+    "/what-is-an-exoplanet/", f"""
+<section class="hero"><p class="kicker">Start here</p>
+<h1>What is an exoplanet?</h1>
+<p class="lede"><strong>Answer in 10 seconds:</strong> an exoplanet is a planet orbiting a star other than our
+Sun. <strong>{COUNT_FMT}</strong> are confirmed in the NASA Exoplanet Archive snapshot used here
+(fetched {FETCH_DATE}), in {SYSTEMS:,} star systems. The closest, Proxima Cen b, is {_prox_ly} light-years
+away. Almost none have been photographed — they are found by what they do to their star's light and motion.</p>
+<p class="hero-links"><a class="btn" href="/">Search all {COUNT_FMT} planets</a>
+<a class="btn ghost" href="/proxima-centauri-b/">Meet the closest one</a></p>
+<p class="small">Free · No sign-up · Runs on your device · Astronomy, not astrology</p></section>
+<section><h2>How do we find exoplanets?</h2>
+<p>Almost never by photographing them. The two workhorse methods, with the archive's own counts:</p>
+<div class="steps">
+<div class="step"><strong>Transit — {METHOD_COUNTS['Transit']:,} planets</strong>A planet crossing its star dims
+the light by a tiny, regular amount. The dip's size gives the planet's radius.</div>
+<div class="step"><strong>Radial velocity — {METHOD_COUNTS['Radial Velocity']:,} planets</strong>The planet's
+gravity makes its star wobble; spectrographs read the wobble and infer the planet's mass.</div>
+<div class="step"><strong>Direct imaging — {METHOD_COUNTS['Imaging']} planets</strong>The planet is photographed,
+its light separated from the far brighter star. Rare, and only for large young giants far from their stars.</div>
+</div>
+<p><a href="/how-exoplanets-are-found/">Every method explained, with counts</a> ·
+<a href="/how-many-exoplanets/">How many exoplanets have been discovered? {COUNT_FMT}</a></p></section>
+<div class="ad-slot" data-slot="native"></div>
+<section><h2>The closest exoplanet</h2>
+<p><a href="/proxima-centauri-b/">Proxima Centauri b</a>, about {_prox_ly} light-years away, orbiting the nearest
+star to the Sun, with a year of {_prox['per']} days. Even at Voyager 1's speed the trip would take about
+{_voy_years:,.0f} years — <a href="/proxima-centauri-b/">pick your own speed</a> or use the
+<a href="/travel-time-calculator/">travel time calculator</a> for any planet. The full
+<a href="/lists/nearest/">50 closest exoplanets</a> are computed from the archive data.</p></section>
+<div class="ad-slot" data-slot="in-content"></div>
+<section><h2>“Earth-like” and “habitable” — handle with care</h2>
+<p>“Habitable zone” only means liquid water <em>could</em> exist on the surface with a suitable atmosphere.
+It does not mean habitable, and it certainly does not mean inhabited. Our
+<a href="/lists/most-earth-like/">most Earth-like list</a> is labelled an estimate ({SIM_LABEL}) for exactly
+this reason, and unmeasured values everywhere on this site say “not measured” rather than guessing.</p></section>
+<section><h2>Questions, answered</h2>{faq_html(_what_faqs)}
+<p><a href="/lists/">Closest, largest, hottest lists</a> · <a href="/random-exoplanet/">Pick a random real planet</a> ·
+<a href="/compare/">Compare planets vs Earth</a></p></section>""",
+    faq_ld(_what_faqs))
 
 # ------------------------------------------------------------ random exoplanet (11 Dec 2026)
 _within50 = sum(1 for p in PLANETS if p["dist"] is not None and ly(p["dist"]) <= 50)

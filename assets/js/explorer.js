@@ -536,7 +536,62 @@ if (typeof document !== "undefined") {
     });
   }
 
+
+  /* Proxima Centauri b speed picker (18 Dec 2026): same travelTime maths as
+     the travel calculator; distance baked into the page from the archive row,
+     so it works without loading the dataset. Copy = exactly what is shown. */
+  function initProxima() {
+    var root = document.querySelector("[data-proxima]");
+    if (!root) return;
+    var dist = parseFloat(root.getAttribute("data-dist-ly"));
+    var out = root.querySelector("[data-p-result]");
+    var speedEl = root.querySelector("[data-p-speed]");
+    var copyNote = root.querySelector("[data-p-copy-note]");
+    var currentText = "";
+    function run(beta, label) {
+      var t = travelTime(dist, beta);
+      if (!t) {
+        out.innerHTML = '<p class="no-results">Enter a speed above zero and below 100% of light speed (nothing with mass reaches 100%).</p>';
+        currentText = "";
+        return;
+      }
+      var lifetimes = t.earthYears / 80;
+      currentText = "Proxima Centauri b is " + (Math.round(dist * 100) / 100) +
+        " light-years away. At " + label + ", the cruise takes about " + fmtYears(t.earthYears) +
+        " (about " + (lifetimes < 10 ? (Math.round(lifetimes * 10) / 10) : Math.round(lifetimes).toLocaleString()) +
+        " human lifetimes of 80 years). Light itself takes " + fmtYears(t.lightYears) +
+        ". Cruise only, constant speed. Source: far-worlds.pages.dev/proxima-centauri-b/";
+      out.innerHTML = '<div class="proof">' +
+        '<div class="stat"><span class="num">' + fmtYears(t.earthYears) + '</span><span class="lbl">cruise to Proxima Centauri b at ' + esc(label) + '</span></div>' +
+        '<div class="stat"><span class="num">' + fmtYears(t.shipYears) + '</span><span class="lbl">time experienced on the ship</span></div>' +
+        '<div class="stat"><span class="num">' + fmtYears(t.lightYears) + '</span><span class="lbl">for light itself (one-way radio delay)</span></div>' +
+        '</div><p class="small">' + esc(currentText) + '</p>';
+    }
+    root.querySelectorAll("[data-p-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (speedEl) speedEl.value = "";
+        if (btn.getAttribute("data-kms")) run(betaFromKms(parseFloat(btn.getAttribute("data-kms"))), btn.textContent.trim());
+        else run(parseFloat(btn.getAttribute("data-pct")) / 100, btn.textContent.trim());
+      });
+    });
+    if (speedEl) speedEl.addEventListener("input", function () {
+      var pct = parseFloat(speedEl.value);
+      if (pct > 0) run(pct / 100, pct + "% of light speed");
+    });
+    var copyBtn = root.querySelector("[data-p-copy]");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      if (!currentText) { if (copyNote) copyNote.textContent = "Pick a speed first."; return; }
+      function done() { if (copyNote) copyNote.textContent = "Copied — exactly the result shown above."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentText).then(done, function () {
+          if (copyNote) copyNote.textContent = "Copy blocked by the browser — select the result text instead.";
+        });
+      } else if (copyNote) copyNote.textContent = "Copy not available here — select the result text instead.";
+    });
+    run(betaFromKms(17), "Voyager 1 · ~17 km/s");
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
-    initExplorer(); initPotd(); initCompare(); renderSaved(); initTravel(); initRandom(); initSize();
+    initExplorer(); initPotd(); initCompare(); renderSaved(); initTravel(); initRandom(); initSize(); initProxima();
   });
 }

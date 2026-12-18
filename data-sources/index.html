@@ -3,29 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <title>Data Sources — NASA Exoplanet Archive | FarWorlds</title>
 <meta name="description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC) Planetary Systems Composite Data — what it is, when we fetched it, missing values.">
 <link rel="canonical" href="https://far-worlds.pages.dev/data-sources/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="FarWorlds">
 <meta property="og:title" content="Data Sources — NASA Exoplanet Archive | FarWorlds">
 <meta property="og:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC) Planetary Systems Composite Data — what it is, when we fetched it, missing values.">
 <meta property="og:url" content="https://far-worlds.pages.dev/data-sources/">
+<meta property="og:image" content="https://far-worlds.pages.dev/assets/og.png">
 <meta property="og:image:alt" content="FarWorlds — exoplanet explorer over the NASA Exoplanet Archive">
 <meta name="theme-color" content="#006064">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Data Sources — NASA Exoplanet Archive | FarWorlds">
 <meta name="twitter:description" content="FarWorlds' single data source: the NASA Exoplanet Archive (Caltech-IPAC) Planetary Systems Composite Data — what it is, when we fetched it, missing values.">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/style.css?v=design16d">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FarWorlds","url":"https://far-worlds.pages.dev/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FarWorlds", "item": "https://far-worlds.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Data Sources", "item": "https://far-worlds.pages.dev/data-sources/"}]}</script>
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:site_name" content="Far Worlds">
-<meta property="og:image" content="https://far-worlds.pages.dev/og-image.png">
-<meta name="twitter:image" content="https://far-worlds.pages.dev/og-image.png">
-<!-- brand-fix-13dec --></head>
+</head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-head">
@@ -44,15 +46,15 @@ Caltech-IPAC under contract with NASA. The table used is the <strong>Planetary S
 Data</strong> (<code>pscomppars</code>), the archive's composite of the best available parameters
 for every confirmed exoplanet.</p>
 <ul class="notes">
-<li><strong>Fetched:</strong> 7 December 2026, via the archive's TAP service.</li>
-<li><strong>Rows fetched:</strong> 6,476 — every row was baked into this site's dataset; the explorer's counts come from that data.</li>
+<li><strong>Fetched:</strong> 18 December 2026, via the archive's TAP service.</li>
+<li><strong>Rows fetched:</strong> 6,488 — every row was baked into this site's dataset; the explorer's counts come from that data.</li>
 <li><strong>Fields used:</strong> planet name, host star, number of stars in the system, discovery year, discovery method, discovery facility, orbital period, radius, mass, equilibrium temperature, distance, and the star's spectral type.</li>
 <li><strong>Missing values:</strong> shown as “not measured”. They are never estimated, interpolated or filled in — the one exception is the clearly labelled Earth-similarity estimate, computed only from radius and equilibrium temperature and described everywhere as a rough size-and-temperature similarity estimate, not a habitability verdict.</li>
-<li><strong>Detail pages:</strong> every one of the 6,476 planets has its own page, generated from its archive row; fields the archive has not measured show as “not measured” there too. (Until 8 December 2026 only the 1,500 most complete records had pages while the explorer linked to all of them — the deep review that day removed the cap.)</li>
+<li><strong>Detail pages:</strong> every one of the 6,488 planets has its own page, generated from its archive row; fields the archive has not measured show as “not measured” there too. (Until 8 December 2026 only the 1,500 most complete records had pages while the explorer linked to all of them — the deep review that day removed the cap.)</li>
 <li><strong>Light-years:</strong> distances are the archive's parsecs; where a light-year figure is shown it is a pure unit conversion (1 parsec = 3.26156 light-years), not a separate measurement.</li>
 </ul>
 <p>The archive is a living dataset — new planets are confirmed and values are revised. This site is a
-snapshot dated 7 December 2026; the live archive at exoplanetarchive.ipac.caltech.edu is always the
+snapshot dated 18 December 2026; the live archive at exoplanetarchive.ipac.caltech.edu is always the
 authoritative version.</p>
 </section><div class="ad-slot" data-slot="page-bottom"></div>
 </main>
@@ -63,13 +65,13 @@ authoritative version.</p>
 
 <footer class="site-foot">
   <div class="site-foot-in">
-  <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched 7 December 2026.</p>
-  <p class="foot-note">FarWorlds is an astronomy site. Every planet figure here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched 7 December 2026; values the archive has not measured are shown as “not measured” and are never estimated or filled in. The Earth-similarity figure is a rough size-and-temperature similarity estimate, not a habitability verdict.</p>
-  <p class="small"><a href="/how-many-exoplanets/">How many exoplanets?</a> · <a href="/how-exoplanets-are-found/">How exoplanets are found</a> · <a href="/travel-time-calculator/">Travel time calculator</a> · <a href="/random-exoplanet/">Random exoplanet</a> · <a href="/size-comparison/">Size vs Earth</a></p>
+  <p><strong>FarWorlds</strong> — every confirmed exoplanet in the NASA Exoplanet Archive, made explorable. Data fetched 18 December 2026.</p>
+  <p class="foot-note">FarWorlds is an astronomy site. Every planet figure here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched 18 December 2026; values the archive has not measured are shown as “not measured” and are never estimated or filled in. The Earth-similarity figure is a rough size-and-temperature similarity estimate, not a habitability verdict.</p>
+  <p class="small"><a href="/what-is-an-exoplanet/">What is an exoplanet?</a> · <a href="/proxima-centauri-b/">Proxima Centauri b</a> · <a href="/how-many-exoplanets/">How many exoplanets?</a> · <a href="/how-exoplanets-are-found/">How exoplanets are found</a> · <a href="/travel-time-calculator/">Travel time calculator</a> · <a href="/random-exoplanet/">Random exoplanet</a> · <a href="/size-comparison/">Size vs Earth</a></p>
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/ads.js?v=ads16d" defer></script>
 <script src="/assets/js/explorer.js" defer></script>
 </body>
 </html>
