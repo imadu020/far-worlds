@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap");
 /* FarWorlds — design-elevation pass (fleet DESIGN_KIT).
    Identity #00E5FF stays byte-identical; everything around it becomes a field:
    deep-green bands, color-mix tints, tinted shadows, and a letter-tile depth
@@ -368,3 +369,8 @@ input[data-f-q]{font-size:1.25rem!important;border:2px solid #00586b!important;b
 @media(max-width:640px){.hero-home{padding:24px 20px 18px!important}.hero-home h1{font-size:1.9rem!important}
 .hero-home .proof{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
 .hero-home .stat .num{font-size:1.5rem!important}.hero-links{display:flex;flex-wrap:wrap;gap:8px}}
+
+/* rounded18: Nunito ExtraBold headings/logo, sentence-case eyebrows (Imad 18 Dec) */
+h1,h2,h3,.logo,.brand,.site-title,.nav-logo,.hero-title,.card h3{font-family:"Nunito","Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.12}
+h1 span,h2 span{color:inherit;background:none;-webkit-background-clip:initial;background-clip:initial;-webkit-text-fill-color:currentColor}
+[class*="eyebrow"],[class*="kicker"]{font-family:"Nunito","Source Sans 3",system-ui,sans-serif;font-weight:700;text-transform:none;letter-spacing:.01em;font-style:normal}
