@@ -107,6 +107,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
+<link rel="stylesheet" href="/assets/cine3d.css?v=scene19"><script src="/assets/cine3d.js?v=scene19" defer></script>
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
 </head>

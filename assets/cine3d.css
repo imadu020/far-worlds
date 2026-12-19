@@ -1,17 +1,65 @@
-/* Cine3D 19Dec: premium dark cinematic hero + scroll motion. Ease-first: content/tools untouched, GPU transform/opacity only. */
-:root{--cine-accent:#7dd3fc;--cine-accent2:#c084fc}
-#cine-progress{position:fixed;inset:0 auto auto 0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--cine-accent),var(--cine-accent2));z-index:9998;pointer-events:none}
-#cine-particles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.55}
-.cine-hero{position:relative!important;isolation:isolate;overflow:hidden!important;background:radial-gradient(900px 480px at 15% -10%,color-mix(in srgb,var(--cine-accent) 38%,transparent),transparent 60%),radial-gradient(800px 460px at 90% 0%,color-mix(in srgb,var(--cine-accent2) 34%,transparent),transparent 60%),linear-gradient(160deg,#050505,#0b1020 55%,#050505)!important;color:#fff!important;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);transform:perspective(1100px) rotateX(var(--cine-rx,0deg)) rotateY(var(--cine-ry,0deg));transition:transform .35s ease-out;will-change:transform;padding:clamp(22px,4vw,46px)!important;box-sizing:border-box}
-.cine-hero::before,.cine-hero::after{content:"";position:absolute;border-radius:50%;filter:blur(50px);z-index:-1;pointer-events:none;animation:cine-drift 11s ease-in-out infinite alternate}
-.cine-hero::before{width:340px;height:340px;left:-90px;top:-120px;background:var(--cine-accent);opacity:.5}
-.cine-hero::after{width:300px;height:300px;right:-70px;bottom:-130px;background:var(--cine-accent2);opacity:.45;animation-delay:-5s}
-@keyframes cine-drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(46px,30px,0) scale(1.16)}}
-.cine-hero h1{color:#fff!important;text-shadow:0 4px 34px rgba(0,0,0,.55);animation:cine-rise .8s cubic-bezier(.2,.8,.2,1) both}
-.cine-hero a{position:relative;z-index:2}
-@keyframes cine-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.cine-reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
-.cine-reveal.cine-in{opacity:1;transform:none}
-@media(max-width:640px){.cine-hero{border-radius:20px}.cine-hero::before,.cine-hero::after{filter:blur(34px);opacity:.34}}
-@media(prefers-reduced-motion:reduce){.cine-hero,.cine-hero h1,.cine-reveal{animation:none!important;transition:none!important;transform:none!important;opacity:1!important}.cine-hero::before,.cine-hero::after{animation:none}#cine-particles{display:none}}
-html.cine-lite #cine-particles{display:none}html.cine-lite .cine-hero{transform:none}
+/* hero-scene-19dec: original animated scene, transform/opacity only, lite=static poster */
+.hero-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit}
+.hero-scene svg{width:100%;height:100%;display:block}
+.hero-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,6,18,.88) 0%,rgba(4,6,18,.62) 42%,rgba(4,6,18,.05) 78%),linear-gradient(0deg,rgba(4,6,18,.55),transparent 45%)}
+.has-hero-scene{position:relative!important;isolation:isolate;overflow:hidden!important;color:#fff!important}
+.has-hero-scene>*:not(.hero-scene){position:relative;z-index:2}
+.has-hero-scene h1{color:#fff!important;text-shadow:0 4px 34px rgba(0,0,0,.6)}
+.has-hero-scene .lede,.has-hero-scene .muted,.has-hero-scene .hero-honesty{color:#e8ecff!important;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.has-hero-scene .kicker{color:#fff!important}
+.has-hero-scene .quickbar a,.has-hero-scene .hero-chips a{background:rgba(10,14,34,.72)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+.has-hero-scene .stat .num{color:#fff!important}.has-hero-scene .stat .lbl{color:#dbe4ff!important}
+.has-hero-scene .hero-art{animation:hs-kenburns 18s ease-in-out infinite alternate;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+@keyframes hs-kenburns{from{transform:scale(1) translateY(0)}to{transform:scale(1.045) translateY(-6px)}}
+.hero.has-hero-scene .hero-scene{height:610px;bottom:auto}
+.hero-band.has-hero-scene .hero-scene{height:720px;bottom:auto}
+.spot .hero-scene{z-index:2;height:min(74vh,720px);bottom:auto;mix-blend-mode:screen}.spot .hero-scene::after{background:linear-gradient(90deg,rgba(8,5,3,.55),transparent 55%)}
+.spot .spot-slide .in{z-index:3}
+.spot .bg{animation:hs-kenburns 22s ease-in-out infinite alternate}
+/* svg motion */
+.hs-layer{transform:translate3d(calc(var(--hs-px,0)*1px),calc(var(--hs-py,0)*1px),0)}
+.hs-slow{animation:hs-drift 14s ease-in-out infinite alternate}
+.hs-float{animation:hs-float 5.5s ease-in-out infinite alternate}
+.hs-float2{animation:hs-float 7s ease-in-out -2.5s infinite alternate}
+.hs-pulse{transform-box:fill-box;transform-origin:center;animation:hs-pulse 2.6s ease-in-out infinite}
+.hs-spin{transform-box:fill-box;transform-origin:center;animation:hs-spin 26s linear infinite}
+.hs-spin-rev{transform-box:fill-box;transform-origin:center;animation:hs-spin-rev 34s linear infinite}
+.hs-twinkle{animation:hs-twinkle 3.2s ease-in-out infinite alternate}
+.hs-speed{animation:hs-speed 1.15s linear infinite}
+.hs-speed2{animation:hs-speed 1.7s linear -0.6s infinite}
+.hs-clash{transform-box:fill-box;transform-origin:center;animation:hs-clash 1.5s ease-in-out infinite}
+.hs-lunge-l{animation:hs-lunge-l 3s ease-in-out infinite}
+.hs-lunge-r{animation:hs-lunge-r 3s ease-in-out infinite}
+.hs-petal{animation:hs-petal 9s linear infinite}
+.hs-ring{transform-box:fill-box;transform-origin:center;animation:hs-ring 4.2s ease-out infinite}
+.hs-wave{animation:hs-wave 9s linear infinite}
+.hs-wave2{animation:hs-wave 14s linear reverse infinite}
+.hs-page{transform-box:fill-box;transform-origin:left center;animation:hs-page 4.6s ease-in-out infinite}
+.hs-beam{animation:hs-beam 3.4s ease-in-out infinite}
+.hs-film{animation:hs-film 16s linear infinite}
+.hs-orbit{transform-box:fill-box;transform-origin:center;animation:hs-spin 18s linear infinite}
+.hs-shoot{animation:hs-shoot 7s ease-in infinite}
+.hs-glow{animation:hs-glow 5s ease-in-out infinite alternate}
+.hs-zoom{transform-box:fill-box;transform-origin:72% 45%;animation:hs-zoom 16s ease-in-out infinite alternate}
+@keyframes hs-zoom{from{transform:scale(1.06) translate(0,0)}to{transform:scale(1.17) translate(-26px,-14px)}}
+@keyframes hs-drift{from{transform:translate3d(-14px,0,0)}to{transform:translate3d(18px,-8px,0)}}
+@keyframes hs-float{from{transform:translateY(8px)}to{transform:translateY(-12px)}}
+@keyframes hs-pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+@keyframes hs-spin{to{transform:rotate(360deg)}}
+@keyframes hs-spin-rev{to{transform:rotate(-360deg)}}
+@keyframes hs-twinkle{from{opacity:.25}to{opacity:1}}
+@keyframes hs-speed{from{transform:translateX(90px);opacity:0}25%{opacity:.9}to{transform:translateX(-260px);opacity:0}}
+@keyframes hs-clash{0%,100%{transform:scale(.82) rotate(0deg);opacity:.75}50%{transform:scale(1.22) rotate(9deg);opacity:1}}
+@keyframes hs-lunge-l{0%,100%{transform:translate(0,0)}45%{transform:translate(20px,-7px)}60%{transform:translate(14px,-4px)}}
+@keyframes hs-lunge-r{0%,100%{transform:translate(0,0)}45%{transform:translate(-20px,-7px)}60%{transform:translate(-14px,-4px)}}
+@keyframes hs-petal{from{transform:translate(0,-30px) rotate(0deg);opacity:0}15%{opacity:.95}to{transform:translate(-190px,330px) rotate(300deg);opacity:0}}
+@keyframes hs-ring{from{transform:scale(.35);opacity:.9}to{transform:scale(1.9);opacity:0}}
+@keyframes hs-wave{from{transform:translateX(0)}to{transform:translateX(-240px)}}
+@keyframes hs-page{0%,100%{transform:scaleX(1) skewY(0deg);opacity:.95}50%{transform:scaleX(.18) skewY(-7deg);opacity:.55}}
+@keyframes hs-beam{0%,100%{opacity:.78}48%{opacity:1}52%{opacity:.86}56%{opacity:1}}
+@keyframes hs-film{from{transform:translateY(0)}to{transform:translateY(-310px)}}
+@keyframes hs-shoot{0%,72%{transform:translate(0,0);opacity:0}78%{opacity:1}92%,100%{transform:translate(-340px,150px);opacity:0}}
+@keyframes hs-glow{from{opacity:.45}to{opacity:.9}}
+@media(max-width:640px){.hero-scene .hs-clash{opacity:.3}.spot .hero-scene{height:min(560px,72vh)}.hero-scene::after{background:linear-gradient(180deg,rgba(4,6,18,.82),rgba(4,6,18,.45) 55%,rgba(4,6,18,.72))}.hero-scene svg{opacity:.92}}
+html.hs-lite .hero-scene *,html.hs-paused .hero-scene *,html.hs-lite .has-hero-scene .hero-art,html.hs-lite .spot .bg{animation:none!important}
+@media(prefers-reduced-motion:reduce){.hero-scene *,.has-hero-scene .hero-art,.spot .bg{animation:none!important}}
