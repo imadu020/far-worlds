@@ -120,7 +120,6 @@ def head(title, desc, path, ld_extra="", noindex=False):
   </div>
 </header>
 <main id="main" tabindex="-1">
-<div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
 
@@ -147,8 +146,7 @@ def sisters():
 def foot():
     # Smartlink: when this site's Adsterra Smartlink key exists, add the labelled
     # "Sponsored" footer link here (fleet pattern — see assets/js/ads.js config).
-    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
-</main>
+    return f"""</main>
 {sisters()}
 <footer class="site-foot">
   <div class="site-foot-in">
@@ -158,7 +156,7 @@ def foot():
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=ads16d" defer></script>
+<script src="/assets/js/ads.js?v=native20dec" defer></script>
 <script src="/assets/js/explorer.js" defer></script>
 </body>
 </html>
@@ -174,9 +172,22 @@ def breadcrumb_ld(title, path):
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
+AD_FREE_PATHS = {"/about/", "/privacy/"}
+
 def page(title, desc, path, body, ld_extra=""):
     if path != "/":
         ld_extra = ld_extra + breadcrumb_ld(title, path)
+    # ChatGPT ads order (20 Dec): exactly ONE Native slot per content page,
+    # near the tool/result; no banner/in-content/page-bottom slots anywhere.
+    body = re.sub(r'<div class="ad-slot[^"]*" data-slot="[^"]+"></div>\n?', "", body)
+    if path not in AD_FREE_PATHS:
+        native = '<div class="ad-slot" data-slot="native"></div>\n'
+        if "<div data-potd>" in body:  # homepage: right after explorer/results
+            body = body.replace("<div data-potd>", native + "<div data-potd>", 1)
+        elif "</section>" in body:  # after hero, before tool/list/result
+            body = body.replace("</section>", "</section>\n" + native, 1)
+        else:
+            body = native + body
     return head(title, desc, path, ld_extra) + body + foot()
 
 
@@ -254,10 +265,10 @@ LIST_COLS = [("#", "rank"), ("Planet", "name"), ("Host star", "h"), ("Distance (
 # plain question people type — "closest exoplanet to Earth", "largest
 # exoplanet", "hottest exoplanet" — with the archive's own #1 named up front.
 YEAR_MAX_EARLY = max(p["y"] for p in PLANETS if p.get("y") is not None)
-_near1, _large1, _small1, _hot1 = NEAREST[0], LARGEST[0], SMALLEST[0], HOTTEST[0]
+_near1, _near2, _large1, _small1, _hot1 = NEAREST[0], NEAREST[1], LARGEST[0], SMALLEST[0], HOTTEST[0]
 LISTS = [
     ("nearest", "Closest Exoplanets to Earth",
-     f"The closest confirmed exoplanets to Earth are {_near1['n']} and Proxima Cen b, about {ly(_near1['dist'])} light-years away. Top 50 nearest, from NASA archive data.",
+     f"The closest confirmed exoplanets to Earth are {_near1['n']} and {_near2['n']}, about {ly(_near1['dist'])} light-years away. Top 50 nearest, from NASA archive data.",
      NEAREST, LIST_COLS),
     ("largest", "Largest Exoplanets Ever Found",
      f"The largest confirmed exoplanet by measured radius is {_large1['n']} at {fmt(_large1['r'])} Earth radii. Top 50 biggest exoplanets, from NASA archive data.",
@@ -277,7 +288,7 @@ LISTS = [
      MOST_SIMILAR, LIST_COLS + [("Similarity estimate", "sim")]),
 ]
 LIST_INTRO = {
-    "nearest": f"The closest known exoplanets are <strong>{esc(_near1['n'])}</strong> and <strong>Proxima Cen b</strong>, both orbiting Proxima Centauri about {ly(_near1['dist'])} light-years from Earth — no confirmed planet is nearer. <a href='/proxima-centauri-b/'>Proxima Centauri b guide: habitable? travel time?</a> The full top 50, nearest first:",
+    "nearest": f"The closest known exoplanets are <strong>{esc(_near1['n'])}</strong> and <strong>{esc(_near2['n'])}</strong>, both orbiting {esc(_near1['h'])} about {ly(_near1['dist'])} light-years from Earth — no confirmed planet is nearer. <a href='/proxima-centauri-b/'>Proxima Centauri b guide: habitable? travel time?</a> The full top 50, nearest first:",
     "largest": f"The largest confirmed exoplanet by measured radius is <strong>{esc(_large1['n'])}</strong> at {fmt(_large1['r'])} Earth radii (Earth = 1). The full top 50, biggest first:",
     "smallest": f"The smallest confirmed exoplanet by measured radius is <strong>{esc(_small1['n'])}</strong> at {fmt(_small1['r'])} Earth radii — smaller than Mercury. The full top 50, smallest first:",
     "hottest": f"The hottest confirmed exoplanet by equilibrium temperature is <strong>{esc(_hot1['n'])}</strong> at {fmt(_hot1['eqt'])} K. Equilibrium temperature is calculated from the star's heat and the planet's orbit, not a surface measurement. The full top 50:",
@@ -352,6 +363,7 @@ PAGES["index.html"] = page(
 <section class="hero hero-home">
   <h1>Every confirmed exoplanet — <span>{COUNT_FMT} worlds, one explorer</span></h1>
   <p class="lede">Search all {COUNT_FMT} confirmed exoplanets from NASA's archive — by name, distance, size or discovery year. Every planet has its own page. Free, no account.</p>
+  <p class="small">NASA Exoplanet Archive snapshot fetched {FETCH_DATE} · {COUNT_FMT} confirmed planets · astronomy, not astrology.</p>
   <div class="proof">
     <div class="stat"><span class="num">{COUNT_FMT}</span><span class="lbl">confirmed exoplanets</span></div>
     <div class="stat"><span class="num">{SYSTEMS:,}</span><span class="lbl">star systems</span></div>
@@ -365,7 +377,7 @@ PAGES["index.html"] = page(
 <div class="tool" data-explorer id="explorer">
   <form class="tool-form" autocomplete="off" onsubmit="return false">
     <label class="fld fld-big">Search planets or host stars
-      <input type="text" data-f-q autocomplete="off" placeholder="e.g. TRAPPIST-1, Kepler, Proxima">
+      <input type="text" data-f-q id="filter-search" aria-label="Search planets or host stars" autocomplete="off" placeholder="e.g. TRAPPIST-1, Kepler, Proxima">
     </label>
     <div class="preset-row" role="group" aria-label="Quick filters">
       <button type="button" class="preset" data-preset="nearest">Nearest to Earth</button>
@@ -377,22 +389,22 @@ PAGES["index.html"] = page(
     </div>
     <div class="filters">
       <label class="fld">Discovery method
-        <select data-f-method><option value="">All methods</option>{_method_opts}</select></label>
-      <label class="fld">Discovered from <input type="number" data-f-yearMin min="{YEAR_MIN}" max="{YEAR_MAX}" placeholder="{YEAR_MIN}"></label>
-      <label class="fld">Discovered to <input type="number" data-f-yearMax min="{YEAR_MIN}" max="{YEAR_MAX}" placeholder="{YEAR_MAX}"></label>
-      <label class="fld">Max distance (parsecs) <input type="number" data-f-distMax min="0" step="any" placeholder="any"></label>
-      <label class="fld">Min radius (Earth radii) <input type="number" data-f-rMin min="0" step="any" placeholder="any"></label>
-      <label class="fld">Max radius (Earth radii) <input type="number" data-f-rMax min="0" step="any" placeholder="any"></label>
-      <label class="fld">Min temperature (K) <input type="number" data-f-eqtMin min="0" step="any" placeholder="any"></label>
+        <select data-f-method id="filter-method" aria-label="Discovery method"><option value="">All methods</option>{_method_opts}</select></label>
+      <label class="fld">Discovered from <input type="number" data-f-yearMin id="filter-year-from" aria-label="Discovered from year" min="{YEAR_MIN}" max="{YEAR_MAX}" placeholder="{YEAR_MIN}"></label>
+      <label class="fld">Discovered to <input type="number" data-f-yearMax id="filter-year-to" aria-label="Discovered to year" min="{YEAR_MIN}" max="{YEAR_MAX}" placeholder="{YEAR_MAX}"></label>
+      <label class="fld">Max distance (parsecs) <input type="number" data-f-distMax id="filter-distance-max" aria-label="Maximum distance in parsecs" min="0" step="any" placeholder="any"></label>
+      <label class="fld">Min radius (Earth radii) <input type="number" data-f-rMin id="filter-radius-min" aria-label="Minimum radius in Earth radii" min="0" step="any" placeholder="any"></label>
+      <label class="fld">Max radius (Earth radii) <input type="number" data-f-rMax id="filter-radius-max" aria-label="Maximum radius in Earth radii" min="0" step="any" placeholder="any"></label>
+      <label class="fld">Min temperature (K) <input type="number" data-f-eqtMin id="filter-temperature-min" aria-label="Minimum temperature in kelvin" min="0" step="any" placeholder="any"></label>
       <label class="fld">Sort by
-        <select data-f-sort>
+        <select data-f-sort id="filter-sort" aria-label="Sort planets by">
           <option value="n:asc">Name A–Z</option><option value="dist:asc">Nearest first</option>
           <option value="dist:desc">Farthest first</option><option value="r:desc">Largest first</option>
           <option value="r:asc">Smallest first</option><option value="y:desc">Newest first</option>
           <option value="eqt:desc">Hottest first</option>
           <option value="sim:desc">Most Earth-like (estimate)</option>
         </select></label>
-      <label class="fld fld-inline"><input type="checkbox" data-f-measured> Has measured radius &amp; mass</label>
+      <label class="fld fld-inline"><input type="checkbox" data-f-measured id="filter-measured" aria-label="Has measured radius and mass"> Has measured radius &amp; mass</label>
     </div>
     <p class="result-count" data-f-count role="status"></p>
     <div class="cards" data-f-results></div>
@@ -483,7 +495,7 @@ in one table with Earth as the reference column. Anything the archive has not me
 \u201cnot measured\u201d — on every planet, equally.</p></section>
 <div data-compare>
   <div class="filters"><label class="fld">Add a planet — type to search all {COUNT_FMT}
-    <input type="text" data-cmp-input list="cmp-planets" autocomplete="off" placeholder="e.g. TRAPPIST-1 e">
+    <input type="text" data-cmp-input id="compare-planet" aria-label="Add a planet to compare" list="cmp-planets" autocomplete="off" placeholder="e.g. TRAPPIST-1 e">
     <datalist id="cmp-planets"></datalist></label>
     <p><button class="btn" type="button" data-cmp-add>Add to comparison</button></p></div>
   <p class="small" data-cmp-note role="status"></p>
@@ -693,12 +705,12 @@ speed, and about 75,000 years at Voyager 1's speed. Distances are the archive's 
 <div class="tool" data-travel>
   <div class="filters">
     <label class="fld">Destination planet — type to search
-      <input type="text" data-t-planet list="travel-planets" autocomplete="off" value="{esc(_prox['n'])}">
+      <input type="text" data-t-planet id="travel-planet" aria-label="Destination planet" list="travel-planets" autocomplete="off" value="{esc(_prox['n'])}">
       <datalist id="travel-planets"></datalist></label>
     <label class="fld">Or distance (light-years)
-      <input type="number" data-t-dist min="0" step="any" value="{_prox_ly}"></label>
+      <input type="number" data-t-dist id="travel-distance" aria-label="Distance in light-years" min="0" step="any" value="{_prox_ly}"></label>
     <label class="fld">Cruise speed (% of light speed)
-      <input type="number" data-t-speed min="0" max="99.9" step="any" value="10"></label>
+      <input type="number" data-t-speed id="travel-speed" aria-label="Cruise speed as percent of light speed" min="0" max="99.9" step="any" value="10"></label>
   </div>
   <div class="preset-row" role="group" aria-label="Speed presets">
     <button type="button" class="preset" data-t-preset="voyager">Voyager 1 · ~17 km/s</button>
@@ -807,7 +819,7 @@ any atmosphere, and none has been measured. Getting there at Voyager 1's speed w
     <button type="button" class="preset" data-p-preset data-pct="20">Starshot light sail (concept) · 20% of light speed</button>
   </div>
   <label class="fld">Or your own speed (% of light speed)
-    <input type="number" data-p-speed min="0" max="99.9" step="any" placeholder="e.g. 5"></label>
+    <input type="number" data-p-speed id="proxima-speed" aria-label="Your own speed as percent of light speed" min="0" max="99.9" step="any" placeholder="e.g. 5"></label>
   <div class="calc-result" data-p-result role="status"><p>At Voyager 1's speed (~17 km/s), the cruise to
   Proxima Centauri b ({_prox_ly} light-years) takes about <strong>{_voy_years:,.0f} years</strong> —
   roughly {_voy_years / 80:,.0f} human lifetimes of 80 years. Light itself takes {_prox_ly} years.</p></div>
@@ -956,10 +968,10 @@ snapshot ({COUNT_FMT} worlds, fetched {FETCH_DATE}) — or from a filtered pool 
 No invented planets, ever.</p></section>
 <div class="tool" data-random>
   <div class="preset-row">
-    <label class="fld fld-inline"><input type="checkbox" data-r-near> Within 50 light-years ({_within50:,} planets)</label>
-    <label class="fld fld-inline"><input type="checkbox" data-r-earth> Earth-sized, 0.8–1.5 Earth radii ({_earth_sized:,})</label>
-    <label class="fld fld-inline"><input type="checkbox" data-r-sim> Earth-similarity estimate ≥ 0.8 ({_sim08:,})</label>
-    <label class="fld fld-inline"><input type="checkbox" data-r-recent> Discovered {YEAR_MAX - 5} or later</label>
+    <label class="fld fld-inline"><input type="checkbox" data-r-near id="random-near" aria-label="Within 50 light-years"> Within 50 light-years ({_within50:,} planets)</label>
+    <label class="fld fld-inline"><input type="checkbox" data-r-earth id="random-earth-sized" aria-label="Earth-sized, 0.8 to 1.5 Earth radii"> Earth-sized, 0.8–1.5 Earth radii ({_earth_sized:,})</label>
+    <label class="fld fld-inline"><input type="checkbox" data-r-sim id="random-similar" aria-label="Earth-similarity estimate at least 0.8"> Earth-similarity estimate ≥ 0.8 ({_sim08:,})</label>
+    <label class="fld fld-inline"><input type="checkbox" data-r-recent id="random-recent" aria-label="Discovered recently"> Discovered {YEAR_MAX - 5} or later</label>
   </div>
   <p><button type="button" class="btn" data-r-pick>Pick another random planet</button>
   <span class="small" data-r-pool role="status"></span></p>
@@ -996,7 +1008,7 @@ archive's radius, mass and a derived surface gravity. Earth is 1 Earth radius (6
 everything else is the archive's measurement or labelled arithmetic on it.</p></section>
 <div class="tool" data-size>
   <div class="filters"><label class="fld">Planet — type to search all {COUNT_FMT}
-    <input type="text" data-s-planet list="size-planets" autocomplete="off" value="{esc(_trap_e['n'])}">
+    <input type="text" data-s-planet id="size-planet" aria-label="Planet to compare with Earth" list="size-planets" autocomplete="off" value="{esc(_trap_e['n'])}">
     <datalist id="size-planets"></datalist></label></div>
   <div class="preset-row" role="group" aria-label="Famous planets">
     <button type="button" class="preset" data-s-preset="trappist-1-e">TRAPPIST-1 e</button>

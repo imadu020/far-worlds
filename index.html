@@ -37,11 +37,11 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<div class="ad-slot leader-slot" data-slot="page-top"></div>
 
 <section class="hero hero-home">
   <h1>Every confirmed exoplanet — <span>6,488 worlds, one explorer</span></h1>
   <p class="lede">Search all 6,488 confirmed exoplanets from NASA's archive — by name, distance, size or discovery year. Every planet has its own page. Free, no account.</p>
+  <p class="small">NASA Exoplanet Archive snapshot fetched 18 December 2026 · 6,488 confirmed planets · astronomy, not astrology.</p>
   <div class="proof">
     <div class="stat"><span class="num">6,488</span><span class="lbl">confirmed exoplanets</span></div>
     <div class="stat"><span class="num">4,877</span><span class="lbl">star systems</span></div>
@@ -55,7 +55,7 @@
 <div class="tool" data-explorer id="explorer">
   <form class="tool-form" autocomplete="off" onsubmit="return false">
     <label class="fld fld-big">Search planets or host stars
-      <input type="text" data-f-q autocomplete="off" placeholder="e.g. TRAPPIST-1, Kepler, Proxima">
+      <input type="text" data-f-q id="filter-search" aria-label="Search planets or host stars" autocomplete="off" placeholder="e.g. TRAPPIST-1, Kepler, Proxima">
     </label>
     <div class="preset-row" role="group" aria-label="Quick filters">
       <button type="button" class="preset" data-preset="nearest">Nearest to Earth</button>
@@ -67,22 +67,22 @@
     </div>
     <div class="filters">
       <label class="fld">Discovery method
-        <select data-f-method><option value="">All methods</option><option value="Transit">Transit (4,803)</option><option value="Radial Velocity">Radial Velocity (1,207)</option><option value="Microlensing">Microlensing (296)</option><option value="Imaging">Imaging (99)</option><option value="Transit Timing Variations">Transit Timing Variations (29)</option><option value="Astrometry">Astrometry (17)</option><option value="Eclipse Timing Variations">Eclipse Timing Variations (17)</option><option value="Orbital Brightness Modulation">Orbital Brightness Modulation (9)</option><option value="Pulsar Timing">Pulsar Timing (8)</option><option value="Pulsation Timing Variations">Pulsation Timing Variations (2)</option><option value="Disk Kinematics">Disk Kinematics (1)</option></select></label>
-      <label class="fld">Discovered from <input type="number" data-f-yearMin min="1992" max="2026" placeholder="1992"></label>
-      <label class="fld">Discovered to <input type="number" data-f-yearMax min="1992" max="2026" placeholder="2026"></label>
-      <label class="fld">Max distance (parsecs) <input type="number" data-f-distMax min="0" step="any" placeholder="any"></label>
-      <label class="fld">Min radius (Earth radii) <input type="number" data-f-rMin min="0" step="any" placeholder="any"></label>
-      <label class="fld">Max radius (Earth radii) <input type="number" data-f-rMax min="0" step="any" placeholder="any"></label>
-      <label class="fld">Min temperature (K) <input type="number" data-f-eqtMin min="0" step="any" placeholder="any"></label>
+        <select data-f-method id="filter-method" aria-label="Discovery method"><option value="">All methods</option><option value="Transit">Transit (4,803)</option><option value="Radial Velocity">Radial Velocity (1,207)</option><option value="Microlensing">Microlensing (296)</option><option value="Imaging">Imaging (99)</option><option value="Transit Timing Variations">Transit Timing Variations (29)</option><option value="Astrometry">Astrometry (17)</option><option value="Eclipse Timing Variations">Eclipse Timing Variations (17)</option><option value="Orbital Brightness Modulation">Orbital Brightness Modulation (9)</option><option value="Pulsar Timing">Pulsar Timing (8)</option><option value="Pulsation Timing Variations">Pulsation Timing Variations (2)</option><option value="Disk Kinematics">Disk Kinematics (1)</option></select></label>
+      <label class="fld">Discovered from <input type="number" data-f-yearMin id="filter-year-from" aria-label="Discovered from year" min="1992" max="2026" placeholder="1992"></label>
+      <label class="fld">Discovered to <input type="number" data-f-yearMax id="filter-year-to" aria-label="Discovered to year" min="1992" max="2026" placeholder="2026"></label>
+      <label class="fld">Max distance (parsecs) <input type="number" data-f-distMax id="filter-distance-max" aria-label="Maximum distance in parsecs" min="0" step="any" placeholder="any"></label>
+      <label class="fld">Min radius (Earth radii) <input type="number" data-f-rMin id="filter-radius-min" aria-label="Minimum radius in Earth radii" min="0" step="any" placeholder="any"></label>
+      <label class="fld">Max radius (Earth radii) <input type="number" data-f-rMax id="filter-radius-max" aria-label="Maximum radius in Earth radii" min="0" step="any" placeholder="any"></label>
+      <label class="fld">Min temperature (K) <input type="number" data-f-eqtMin id="filter-temperature-min" aria-label="Minimum temperature in kelvin" min="0" step="any" placeholder="any"></label>
       <label class="fld">Sort by
-        <select data-f-sort>
+        <select data-f-sort id="filter-sort" aria-label="Sort planets by">
           <option value="n:asc">Name A–Z</option><option value="dist:asc">Nearest first</option>
           <option value="dist:desc">Farthest first</option><option value="r:desc">Largest first</option>
           <option value="r:asc">Smallest first</option><option value="y:desc">Newest first</option>
           <option value="eqt:desc">Hottest first</option>
           <option value="sim:desc">Most Earth-like (estimate)</option>
         </select></label>
-      <label class="fld fld-inline"><input type="checkbox" data-f-measured> Has measured radius &amp; mass</label>
+      <label class="fld fld-inline"><input type="checkbox" data-f-measured id="filter-measured" aria-label="Has measured radius and mass"> Has measured radius &amp; mass</label>
     </div>
     <p class="result-count" data-f-count role="status"></p>
     <div class="cards" data-f-results></div>
@@ -92,8 +92,7 @@
 <div class="ad-slot" data-slot="native"></div>
 <div data-potd></div>
 <section>
-  <div class="ad-slot leader-slot" data-slot="page-top"></div>
-<h2>Tools built on the same archive</h2>
+  <h2>Tools built on the same archive</h2>
   <div class="cards">
     <a class="card" href="/how-many-exoplanets/"><span class="card-title">How Many Exoplanets?</span><span class="card-ex">The full count — by discovery year, method and telescope — computed from the archive itself.</span><span class="card-go">See the count →</span></a>
     <a class="card" href="/travel-time-calculator/"><span class="card-title">Travel Time Calculator</span><span class="card-ex">How long to reach any of the 6,488 planets — at Voyager speed, 10% of light speed, or your own.</span><span class="card-go">Plan the trip →</span></a>
@@ -108,13 +107,12 @@
 <section>
   <h2>Start with a list — every one computed from the data</h2>
   <div class="cards">
-    <a class="card" href="/lists/nearest/"><span class="card-title">Closest Exoplanets to Earth</span><span class="card-ex">The closest confirmed exoplanets to Earth are Proxima Cen b and Proxima Cen b, about 4.24 light-years away. Top 50 nearest, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/largest/"><span class="card-title">Largest Exoplanets Ever Found</span><span class="card-ex">The largest confirmed exoplanet by measured radius is V2376 Ori b at 87.206 Earth radii. Top 50 biggest exoplanets, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/smallest/"><span class="card-title">Smallest Exoplanets Ever Found</span><span class="card-ex">The smallest confirmed exoplanet by measured radius is Kepler-37 b at 0.31 Earth radii. Top 50 smallest exoplanets, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/hottest/"><span class="card-title">Hottest Exoplanets Ever Found</span><span class="card-ex">The hottest confirmed exoplanet by equilibrium temperature is KOI-55 b at 7777.78 K. Top 50 hottest exoplanets, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/most-recent/"><span class="card-title">Newest Exoplanets Discovered</span><span class="card-ex">The most recently discovered confirmed exoplanets in the NASA Exoplanet Archive, newest first — with host star, distance, size and discovery year.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/most-earth-like/"><span class="card-title">Most Earth-Like Exoplanets (Estimate)</span><span class="card-ex">Exoplanets ranked by our Earth-similarity estimate — radius and equilibrium temperature only, not a habitability verdict. Top 50 from NASA archive data.</span><span class="card-go">Open the list →</span></a>
+    <a class="card" href="/lists/nearest/"><span class="card-title">Closest Exoplanets to Earth</span><span class="card-ex">The closest confirmed exoplanets to Earth are Proxima Cen b and Proxima Cen d, about 4.24 light-years away. Top 50 nearest, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/largest/"><span class="card-title">Largest Exoplanets Ever Found</span><span class="card-ex">The largest confirmed exoplanet by measured radius is V2376 Ori b at 87.206 Earth radii. Top 50 biggest exoplanets, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/smallest/"><span class="card-title">Smallest Exoplanets Ever Found</span><span class="card-ex">The smallest confirmed exoplanet by measured radius is Kepler-37 b at 0.31 Earth radii. Top 50 smallest exoplanets, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/hottest/"><span class="card-title">Hottest Exoplanets Ever Found</span><span class="card-ex">The hottest confirmed exoplanet by equilibrium temperature is KOI-55 b at 7777.78 K. Top 50 hottest exoplanets, from NASA archive data.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/most-recent/"><span class="card-title">Newest Exoplanets Discovered</span><span class="card-ex">The most recently discovered confirmed exoplanets in the NASA Exoplanet Archive, newest first — with host star, distance, size and discovery year.</span><span class="card-go">Open the list →</span></a><a class="card" href="/lists/most-earth-like/"><span class="card-title">Most Earth-Like Exoplanets (Estimate)</span><span class="card-ex">Exoplanets ranked by our Earth-similarity estimate — radius and equilibrium temperature only, not a habitability verdict. Top 50 from NASA archive data.</span><span class="card-go">Open the list →</span></a>
     <a class="card" href="/lists/multi-planet-systems/"><span class="card-title">Multi-Planet Systems</span><span class="card-ex">Star systems with the most confirmed planets — TRAPPIST-1 and its rivals, counted from the archive itself.</span><span class="card-go">Open the list →</span></a>
   </div>
 </section>
 <section>
-  <div class="ad-slot" data-slot="in-content"></div>
-<h2>Honest about what the numbers mean</h2>
+  <h2>Honest about what the numbers mean</h2>
   <div class="steps">
     <div class="step"><strong>Nothing is filled in</strong>If the archive has not measured a planet's mass, this site says “not measured”. No invented figures, ever.</div>
     <div class="step"><strong>The similarity score is labelled</strong>Our Earth-similarity figure uses only radius and equilibrium temperature. It is a rough size-and-temperature similarity estimate, not a habitability verdict.</div>
@@ -122,8 +120,7 @@
     <div class="step"><strong>Private by design</strong>Search, compare and your saved collection all run in your browser. Saved planets live only in this browser's local storage.</div>
   </div>
 </section>
-<section><h2>Questions, answered honestly</h2><h3>How many exoplanets have been discovered?</h3><p>The NASA Exoplanet Archive lists 6,488 confirmed exoplanets in 4,877 star systems (fetched 18 December 2026), with 399 carrying a 2026 discovery year. The full count by year, method and telescope is on our How Many Exoplanets page.</p><h3>What is the closest exoplanet to Earth?</h3><p>Proxima Cen b and Proxima Cen d, orbiting Proxima Centauri about 4.24 light-years away. No confirmed planet is closer — see the Closest Exoplanets list.</p><h3>How long would it take to travel to the nearest exoplanet?</h3><p>Light itself takes about 4.24 years. At 10% of the speed of light — far beyond any spacecraft built — the cruise alone would take about 42 years. Try any planet and speed in the Travel Time Calculator.</p><h3>Where does FarWorlds get its data?</h3><p>Every planet here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched on 18 December 2026: 6,488 confirmed planets in 4,877 star systems. The full credit and the exact source are on the Data Sources page.</p><h3>What does “not measured” mean?</h3><p>The archive has no measured value for that field for that planet. We show “not measured” rather than guessing — many planets, for example, have a known size but no measured mass.</p><h3>What is the Earth-similarity estimate?</h3><p>A simple score from 0 to 1 computed only from a planet's radius and equilibrium temperature: how close its size is to Earth's, and how close its temperature is to the 255–290 K band. It is a rough size-and-temperature similarity estimate, not a habitability verdict — it says nothing about atmosphere, water, or whether anything could live there.</p><h3>Is FarWorlds about astrology?</h3><p>No. FarWorlds is an astronomy site: real planets, real measurements, published by NASA's Exoplanet Archive. Astrology is not part of this site in any way.</p><h3>Does every planet have its own page?</h3><p>Yes. Every one of the 6,488 planets in the dataset has its own page with all of its archive fields — the fields the archive has not measured for that planet are shown as “not measured” on its page, exactly as in the explorer.</p><h3>Is it free? Do I need an account?</h3><p>Completely free, no account, no sign-up. Searching, comparing and saving all happen in your browser.</p></section><div class="ad-slot" data-slot="page-bottom"></div>
-</main>
+<section><h2>Questions, answered honestly</h2><h3>How many exoplanets have been discovered?</h3><p>The NASA Exoplanet Archive lists 6,488 confirmed exoplanets in 4,877 star systems (fetched 18 December 2026), with 399 carrying a 2026 discovery year. The full count by year, method and telescope is on our How Many Exoplanets page.</p><h3>What is the closest exoplanet to Earth?</h3><p>Proxima Cen b and Proxima Cen d, orbiting Proxima Centauri about 4.24 light-years away. No confirmed planet is closer — see the Closest Exoplanets list.</p><h3>How long would it take to travel to the nearest exoplanet?</h3><p>Light itself takes about 4.24 years. At 10% of the speed of light — far beyond any spacecraft built — the cruise alone would take about 42 years. Try any planet and speed in the Travel Time Calculator.</p><h3>Where does FarWorlds get its data?</h3><p>Every planet here comes from the NASA Exoplanet Archive's Planetary Systems Composite Data, fetched on 18 December 2026: 6,488 confirmed planets in 4,877 star systems. The full credit and the exact source are on the Data Sources page.</p><h3>What does “not measured” mean?</h3><p>The archive has no measured value for that field for that planet. We show “not measured” rather than guessing — many planets, for example, have a known size but no measured mass.</p><h3>What is the Earth-similarity estimate?</h3><p>A simple score from 0 to 1 computed only from a planet's radius and equilibrium temperature: how close its size is to Earth's, and how close its temperature is to the 255–290 K band. It is a rough size-and-temperature similarity estimate, not a habitability verdict — it says nothing about atmosphere, water, or whether anything could live there.</p><h3>Is FarWorlds about astrology?</h3><p>No. FarWorlds is an astronomy site: real planets, real measurements, published by NASA's Exoplanet Archive. Astrology is not part of this site in any way.</p><h3>Does every planet have its own page?</h3><p>Yes. Every one of the 6,488 planets in the dataset has its own page with all of its archive fields — the fields the archive has not measured for that planet are shown as “not measured” on its page, exactly as in the explorer.</p><h3>Is it free? Do I need an account?</h3><p>Completely free, no account, no sign-up. Searching, comparing and saving all happen in your browser.</p></section></main>
 <section class="sisters">
   <h2>Related sites</h2>
   <div class="sister-grid"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev"><span class="sister-mark">D</span><span class="sister-body"><strong>Dreamland</strong><span>Free legal movies & anime</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#7C4DFF" href="https://animint.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>AniMint</strong><span>Anime charts, seasons & manga</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#008080" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>ETA, ESTA & ETIAS checker</span></span><span class="sister-go">Open →</span></a></div>
@@ -137,7 +134,7 @@
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=ads16d" defer></script>
+<script src="/assets/js/ads.js?v=native20dec" defer></script>
 <script src="/assets/js/explorer.js" defer></script>
 <script src="/assets/cine3d.js?v=scene19" defer></script></body>
 </html>

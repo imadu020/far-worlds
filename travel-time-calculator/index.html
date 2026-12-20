@@ -37,22 +37,23 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<div class="ad-slot leader-slot" data-slot="page-top"></div>
 
 <section class="hero"><p class="kicker">Travel time calculator</p>
 <h1>How long would it take to <span>reach an exoplanet?</span></h1>
 <p class="lede">Pick any of the 6,488 confirmed planets and a cruise speed. The nearest,
 Proxima Cen b, is about 4.24 light-years away: roughly 42 years at 10% of light
 speed, and about 75,000 years at Voyager 1's speed. Distances are the archive's own.</p></section>
+<div class="ad-slot" data-slot="native"></div>
+
 <div class="tool" data-travel>
   <div class="filters">
     <label class="fld">Destination planet — type to search
-      <input type="text" data-t-planet list="travel-planets" autocomplete="off" value="Proxima Cen b">
+      <input type="text" data-t-planet id="travel-planet" aria-label="Destination planet" list="travel-planets" autocomplete="off" value="Proxima Cen b">
       <datalist id="travel-planets"></datalist></label>
     <label class="fld">Or distance (light-years)
-      <input type="number" data-t-dist min="0" step="any" value="4.24"></label>
+      <input type="number" data-t-dist id="travel-distance" aria-label="Distance in light-years" min="0" step="any" value="4.24"></label>
     <label class="fld">Cruise speed (% of light speed)
-      <input type="number" data-t-speed min="0" max="99.9" step="any" value="10"></label>
+      <input type="number" data-t-speed id="travel-speed" aria-label="Cruise speed as percent of light speed" min="0" max="99.9" step="any" value="10"></label>
   </div>
   <div class="preset-row" role="group" aria-label="Speed presets">
     <button type="button" class="preset" data-t-preset="voyager">Voyager 1 · ~17 km/s</button>
@@ -65,14 +66,12 @@ speed, and about 75,000 years at Voyager 1's speed. Distances are the archive's 
   <p class="small">Constant-speed cruise only: acceleration, braking, fuel and shielding are not
   included. Ship time uses special relativity (time dilation); at everyday speeds it matches Earth time.</p>
 </div>
-<div class="ad-slot" data-slot="in-content"></div>
 <section><h2>The 10 nearest exoplanets — travel times</h2>
 <div class="tbl-wrap"><table class="data"><thead><tr><th>Planet</th><th>Distance (light-years)</th>
 <th>At 10% of light speed</th><th>At Voyager 1 speed (~17 km/s)</th></tr></thead>
 <tbody><tr><td><a href="/planet/proxima-cen-b/">Proxima Cen b</a></td><td>4.24</td><td>42 years</td><td>74,772 years</td></tr><tr><td><a href="/planet/proxima-cen-d/">Proxima Cen d</a></td><td>4.24</td><td>42 years</td><td>74,772 years</td></tr><tr><td><a href="/planet/barnard-b/">Barnard b</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/barnard-e/">Barnard e</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/barnard-d/">Barnard d</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/barnard-c/">Barnard c</a></td><td>5.96</td><td>60 years</td><td>105,104 years</td></tr><tr><td><a href="/planet/eps-eri-b/">eps Eri b</a></td><td>10.45</td><td>104 years</td><td>184,284 years</td></tr><tr><td><a href="/planet/gj-887-d/">GJ 887 d</a></td><td>10.72</td><td>107 years</td><td>189,046 years</td></tr><tr><td><a href="/planet/gj-887-e/">GJ 887 e</a></td><td>10.72</td><td>107 years</td><td>189,046 years</td></tr><tr><td><a href="/planet/gj-887-c/">GJ 887 c</a></td><td>10.72</td><td>107 years</td><td>189,046 years</td></tr></tbody></table></div>
 <p class="small">Cruise time only, computed from the archive distance (1 parsec = 3.26156 light-years).</p></section>
-<section><h2>Questions</h2><h3>How long would it take to travel to the nearest exoplanet?</h3><p>The nearest exoplanets, Proxima Cen b and d, are about 4.24 light-years away. Light takes 4.24 years; at 10% of light speed the cruise alone takes about 42 years, and at Voyager 1's speed (about 17 km/s) roughly 75,000 years.</p><h3>How is the travel time calculated?</h3><p>Earth-frame cruise time is distance in light-years divided by speed as a fraction of light speed. Ship-frame time divides that by the Lorentz factor gamma = 1/sqrt(1 - v²/c²), because a fast traveller's clock runs slow. Acceleration, braking and fuel are not included — this is the constant-speed cruise only, and it says so wherever the number appears.</p><h3>Can we travel at 10% of the speed of light?</h3><p>Not today. The fastest human-made objects move at well under 0.1% of light speed. Speeds like 10% of c are shown because they are the scale at which interstellar trips fit inside a human lifetime, not because a ship exists that can do it.</p></section><div class="ad-slot" data-slot="page-bottom"></div>
-</main>
+<section><h2>Questions</h2><h3>How long would it take to travel to the nearest exoplanet?</h3><p>The nearest exoplanets, Proxima Cen b and d, are about 4.24 light-years away. Light takes 4.24 years; at 10% of light speed the cruise alone takes about 42 years, and at Voyager 1's speed (about 17 km/s) roughly 75,000 years.</p><h3>How is the travel time calculated?</h3><p>Earth-frame cruise time is distance in light-years divided by speed as a fraction of light speed. Ship-frame time divides that by the Lorentz factor gamma = 1/sqrt(1 - v²/c²), because a fast traveller's clock runs slow. Acceleration, braking and fuel are not included — this is the constant-speed cruise only, and it says so wherever the number appears.</p><h3>Can we travel at 10% of the speed of light?</h3><p>Not today. The fastest human-made objects move at well under 0.1% of light speed. Speeds like 10% of c are shown because they are the scale at which interstellar trips fit inside a human lifetime, not because a ship exists that can do it.</p></section></main>
 <section class="sisters">
   <h2>Related sites</h2>
   <div class="sister-grid"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev"><span class="sister-mark">D</span><span class="sister-body"><strong>Dreamland</strong><span>Free legal movies & anime</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#7C4DFF" href="https://animint.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>AniMint</strong><span>Anime charts, seasons & manga</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#008080" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>ETA, ESTA & ETIAS checker</span></span><span class="sister-go">Open →</span></a></div>
@@ -86,7 +85,7 @@ speed, and about 75,000 years at Voyager 1's speed. Distances are the archive's 
   <p class="small"><a href="/about/">About</a> · <a href="/data-sources/">Data sources</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="https://webmintpk.pages.dev">WebMint hub — all our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=ads16d" defer></script>
+<script src="/assets/js/ads.js?v=native20dec" defer></script>
 <script src="/assets/js/explorer.js" defer></script>
 </body>
 </html>

@@ -96,31 +96,42 @@ function memStorage() {
 }
 const opened = [];
 const sandbox = {
-  console, setTimeout, sessionStorage: memStorage(),
+  console, setTimeout, setInterval: () => 0, clearInterval: () => {}, location: { pathname: "/" }, getComputedStyle: () => ({ display: "block" }), sessionStorage: memStorage(),
   document: { readyState: "complete", addEventListener: () => {}, querySelector: () => null, querySelectorAll: () => [],
-    createElement: () => ({ appendChild: () => {}, setAttribute: () => {}, classList: { add: () => {} } }) },
+    createElement: () => ({ appendChild: () => {}, setAttribute: () => {}, querySelectorAll: () => [], classList: { add: () => {} } }) },
   open: (url, target) => { opened.push({ url, target }); return null; },
 };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(adsSrc, sandbox);
-check("ADS_CONFIG.slots wired: page-top/page-bottom/in-content",
-  ["page-top", "page-bottom", "in-content"].every((k) => typeof sandbox.ADS_CONFIG.slots[k] === "string" && sandbox.ADS_CONFIG.slots[k].length > 0));
-check("ADS_CONFIG.smartlink is empty (inert)", sandbox.ADS_CONFIG.smartlink === "");
+check("ADS_CONFIG: exactly one Native slot, no other formats",
+  Object.keys(sandbox.ADS_CONFIG.slots).join() === "native" && !("smartlink" in sandbox.ADS_CONFIG));
 check("ads.js carries this site's own invoke keys (6270517)",
-  adsSrc.includes("https://bauval.org/22/ba9fb72e4c0f34d0d2b3d0c38fe09c00/invoke.js") &&
-  adsSrc.includes("https://bauval.org/22/3f5629145818378332074f806c61b144/invoke.js") &&
+  !adsSrc.includes("ba9fb72e4c0f34d0d2b3d0c38fe09c00") &&
+  !adsSrc.includes("3f5629145818378332074f806c61b144") &&
   adsSrc.includes("https://bauval.org/21/646e6c20a68ab63a744da9b5482ea151/invoke.js") &&
   adsSrc.includes('id=\\"container-646e6c20a68ab63a744da9b5482ea151\\"'));
-check("noteGenuineDownload inert with empty smartlink",
+check("noteGenuineDownload inert (no smartlink)",
   sandbox.noteGenuineDownload() === false && opened.length === 0);
 const count = (html, slot) => html.split(`data-slot="${slot}"`).length - 1;
-for (const rel of ["index.html", "compare/index.html", "planet/proxima-cen-b/index.html"]) {
+for (const rel of ["index.html", "compare/index.html", "planet/proxima-cen-b/index.html", "lists/index.html", "lists/nearest/index.html"]) {
   const html = read(rel);
-  check(`${rel}: page-top and page-bottom slots present`,
-    count(html, "page-top") >= 1 && count(html, "page-bottom") === 1);
+  check(`${rel}: exactly one Native slot, no other slots`,
+    count(html, "native") === 1 && count(html, "page-top") === 0 &&
+    count(html, "page-bottom") === 0 && count(html, "in-content") === 0);
 }
-check("homepage has the in-content slot", count(read("index.html"), "in-content") === 1);
+for (const rel of ["about/index.html", "privacy/index.html", "404.html"]) {
+  check(`${rel}: ad-free`, !read(rel).includes('class="ad-slot'));
+}
+check("nearest copy: Proxima Cen b and d, no duplicate name",
+  read("lists/nearest/index.html").includes("Proxima Cen b</strong> and <strong>Proxima Cen d") &&
+  !read("index.html").includes("Proxima Cen b and Proxima Cen b") &&
+  !read("lists/index.html").includes("Proxima Cen b and Proxima Cen b"));
+check("homepage: snapshot date + count + astronomy-not-astrology, all filter controls labelled",
+  read("index.html").includes("NASA Exoplanet Archive snapshot fetched 18 December 2026") &&
+  read("index.html").includes("6,488 confirmed planets") &&
+  read("index.html").includes("astronomy, not astrology") &&
+  ["filter-search","filter-method","filter-year-from","filter-year-to","filter-distance-max","filter-radius-min","filter-radius-max","filter-temperature-min","filter-sort","filter-measured"].every((id) => read("index.html").includes(`id="${id}" aria-label="`)));
 check("sitemap URL count matches built pages (minus 404)",
   (read("sitemap.xml").match(/<loc>/g) || []).length === planets.length + 22);
 
@@ -159,9 +170,9 @@ for (const rel of ["how-many-exoplanets/index.html", "travel-time-calculator/ind
                    "random-exoplanet/index.html", "size-comparison/index.html",
                    "proxima-centauri-b/index.html", "what-is-an-exoplanet/index.html"]) {
   const html = read(rel);
-  check(`${rel}: built, canonical, page-top/page-bottom/in-content slots, in sitemap`,
-    html.includes('rel="canonical"') && count(html, "page-top") === 1 &&
-    count(html, "page-bottom") === 1 && count(html, "in-content") === 1 &&
+  check(`${rel}: built, canonical, exactly one Native slot, in sitemap`,
+    html.includes('rel="canonical"') && count(html, "native") === 1 &&
+    count(html, "page-top") === 0 && count(html, "page-bottom") === 0 && count(html, "in-content") === 0 &&
     read("sitemap.xml").includes(rel.replace("index.html", "")));
 }
 check("homepage: presets, show-more, SearchAction, query-led title",
