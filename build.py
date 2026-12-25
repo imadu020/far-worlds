@@ -1129,8 +1129,26 @@ PAGES["404.html"] = head("Page not found — FarWorlds", "That page is not here.
 <p><a class="btn" href="/">Open FarWorlds</a></p></section>""" + foot()
 
 
+def _noscript_planet_index():
+    """Static planet index for crawlers/no-JS (25 Dec 2026 fleet sweep:
+    3,660 of 6,510 sitemap pages had zero static internal links — planet
+    pages were reachable only via the JS explorer + sitemap). Invisible
+    <noscript> chunks split across the 8 lists hubs, every planet exactly
+    once, sorted by name. No visible design/text/ads change."""
+    hubs = ["lists/index.html"] + [f"lists/{s}/index.html" for s, *_ in LISTS] + \
+           ["lists/multi-planet-systems/index.html"]
+    ordered = sorted(PLANETS, key=lambda p: p["n"].lower())
+    per = -(-len(ordered) // len(hubs))
+    for i, hub in enumerate(hubs):
+        chunk = ordered[i * per:(i + 1) * per]
+        links = " ".join(f'<a href="/planet/{p["slug"]}/">{esc(p["n"])}</a>' for p in chunk)
+        PAGES[hub] = PAGES[hub].replace(
+            "</body>", f"<noscript><nav aria-label=\"All planets index\">{links}</nav></noscript>\n</body>", 1)
+
+
 def build():
     import shutil
+    _noscript_planet_index()
     for _d in ("planet", "lists"):  # generated trees: clear stale pages from earlier builds
         _p = os.path.join(ROOT, _d)
         if os.path.isdir(_p):
